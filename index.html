@@ -22,8 +22,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=26" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=26" />
+  <link rel="manifest" href="./manifest.json?v=27" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=27" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -48,7 +48,11 @@
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: calc(132px + env(safe-area-inset-bottom, 14px));
+      padding-bottom: calc(65px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
+      overscroll-behavior-y: none;
+    }
+    html {
+      overscroll-behavior-y: none;
     }
     .bottom-float-nav {
       bottom: max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px));
@@ -14162,9 +14166,31 @@
         silentlyEnsureFullSearchDict();
       }
     });
+    // 锁定底部边界防 iOS 橡皮筋上拉回弹撑大底部缝隙（内部弹窗滚动容器不受影响）
+    (function () {
+      var startY = 0;
+      document.addEventListener("touchstart", function (e) {
+        if (e.touches && e.touches.length === 1) {
+          startY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      document.addEventListener("touchmove", function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target && e.target.closest(".overflow-y-auto, input, textarea, select")) return;
+        var curY = e.touches[0].clientY;
+        var dy = curY - startY;
+        var docEl = document.documentElement;
+        var maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+        var curScroll = window.pageYOffset || docEl.scrollTop || 0;
+        // 在顶部下拉或底部上拉越界时阻断橡皮筋拉伸，使底部卡片与菜单栏间距恒定不变大
+        if ((dy < 0 && curScroll >= maxScroll - 1) || (dy > 0 && curScroll <= 0)) {
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+    })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=26", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=27", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
