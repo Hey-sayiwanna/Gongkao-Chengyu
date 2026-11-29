@@ -22,8 +22,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=27" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=27" />
+  <link rel="manifest" href="./manifest.json?v=28" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=28" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -11219,8 +11219,16 @@
       var newStage = prevStage;
       var nextInterval = 1;
 
+      var alreadyAdvancedThisStudyDay = !!(
+        prev.learned &&
+        typeof prev.lastReviewedDay === "number" &&
+        prev.lastReviewedDay === today &&
+        prev.lastChoice === "know" &&
+        prevStage >= 1
+      );
+
       if (choice === "know") {
-        newStage = Math.min(7, prevStage + 1);
+        newStage = alreadyAdvancedThisStudyDay ? prevStage : Math.min(7, prevStage + 1);
         nextInterval = EBBINGHAUS_INTERVALS[newStage];
       } else if (choice === "vague") {
         newStage = Math.max(1, prevStage - 1);
@@ -14166,6 +14174,32 @@
         silentlyEnsureFullSearchDict();
       }
     });
+    // iOS 主屏幕驻留后台跨过凌晨 05:00 唤醒时，自动刷新待复习计数与今日提醒弹窗（无需杀后台重开）
+    (function () {
+      var lastActiveStudyDayKey = formatLocalDateKey();
+      function checkStudyDayRolloverOnWake() {
+        var nowKey = formatLocalDateKey();
+        if (nowKey !== lastActiveStudyDayKey) {
+          lastActiveStudyDayKey = nowKey;
+          refreshAllViews();
+          if (currentView === "home") {
+            maybeAutoPromptYesterdayReview();
+          }
+        } else if (currentView === "home") {
+          refreshAllViews();
+          maybeAutoPromptYesterdayReview();
+        }
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          checkStudyDayRolloverOnWake();
+        }
+      });
+      window.addEventListener("pageshow", checkStudyDayRolloverOnWake);
+      window.addEventListener("focus", checkStudyDayRolloverOnWake);
+      window.__checkStudyDayRolloverOnWake = checkStudyDayRolloverOnWake;
+    })();
+
     // 锁定底部边界防 iOS 橡皮筋上拉回弹撑大底部缝隙（内部弹窗滚动容器不受影响）
     (function () {
       var startY = 0;
@@ -14190,7 +14224,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=27", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
