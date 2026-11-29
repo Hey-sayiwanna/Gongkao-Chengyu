@@ -22,8 +22,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=28" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=28" />
+  <link rel="manifest" href="./manifest.json?v=29" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=29" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -48,33 +48,49 @@
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: calc(65px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
-      overscroll-behavior-y: none;
+      padding-bottom: calc(74px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
     }
-    html {
-      overscroll-behavior-y: none;
+    #view-home > :last-child,
+    #view-test > :last-child,
+    #view-library > :last-child,
+    #view-sync > :last-child {
+      margin-bottom: 0 !important;
     }
     .bottom-float-nav {
       bottom: max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px));
     }
+
+    /* ==================== 单屏背词原生 iOS UIScrollView +1px 慢速橡皮筋回弹架构 ==================== */
+    /* 1. 仅在背词单屏激活时锁住根 html/body（防止 iOS WKWebView 叠加灵动岛 ~60px adjustedContentInset 产生底部大空隙，同时让长列表标签页保留完整原生回弹） */
     html.in-session-lock:not(.search-open),
     body.in-session-lock:not(.search-open) {
-      height: 100vh;
-      height: 100dvh;
+      height: 100% !important;
       min-height: 0 !important;
       overflow: hidden !important;
       padding-bottom: 0 !important;
-      overscroll-behavior: none;
     }
-    body.in-session-lock:not(.search-open) > #appMainShell {
-      height: calc(100vh - 65px - max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
-      height: calc(100dvh - 65px - max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
-      display: flex;
-      flex-direction: column;
+    /* 2. 将背词卡片区设为独立 fixed 原生滚动层，顶部控制栏（标题/搜索框/返回与进度条）稳固不动，内部 +1px 高度差激活真实 C++ UIScrollView 双向慢速橡皮筋回弹且静止位零缝隙 */
+    body.in-session-lock:not(.search-open) #sessionBounceScroller {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 216px;
+      bottom: calc(58px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    body.in-session-lock:not(.search-open) #view-session {
-      flex: 1 1 0%;
-      min-height: 0;
+    body.in-session-lock:not(.search-open) #sessionBounceScroller::-webkit-scrollbar {
+      display: none;
+    }
+    body.in-session-lock:not(.search-open) #sessionBounceInner {
+      max-width: 48rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 10px 16px 6px;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
     }
@@ -947,8 +963,11 @@
         </div>
       </div>
 
-      <!-- Flashcard Box -->
-      <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
+      <!-- Native iOS UIScrollView +1px Rubber-Band Scroller -->
+      <div id="sessionBounceScroller">
+        <div id="sessionBounceInner">
+          <!-- Flashcard Box -->
+          <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
         <!-- 顶部公共两行：分类标签 + 熟悉度条 -->
         <div class="shrink-0">
           <div class="flex items-center justify-between gap-1.5">
@@ -1027,7 +1046,7 @@
           </div>
 
           <div id="cardBackBottomStack" class="equal-gap-stack flex-1 min-h-0">
-            <div id="cardBackScrollArea" class="equal-gap-stack flex-1 min-h-0 overflow-y-auto hide-scroll">
+            <div id="cardBackScrollArea" class="equal-gap-stack flex-1 min-h-0 overflow-hidden">
               <div id="backBoxTrap" class="back-exp-card px-3.5 py-2 rounded-2xl bg-rose-50/90 border border-rose-200/70">
                 <div class="text-xs font-bold text-rose-700 mb-0.5">❌ 常见望文生义 / 误用陷阱</div>
                 <div id="cardTrapText" class="text-[13px] sm:text-sm text-rose-950 leading-[1.42]"></div>
@@ -1060,6 +1079,8 @@
                 </button>
               </div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -11538,12 +11559,43 @@
       }
     }
 
+    function syncSessionBounceHeight() {
+      var scroller = document.getElementById("sessionBounceScroller");
+      var inner = document.getElementById("sessionBounceInner");
+      var topBar = document.querySelector("#view-session .session-top-bar");
+      if (!scroller || !inner) return;
+      var isLocked = document.body.classList.contains("in-session-lock") && !document.body.classList.contains("search-open");
+      if (!isLocked) {
+        scroller.style.top = "";
+        inner.style.height = "";
+        return;
+      }
+      if (topBar) {
+        var tbRect = topBar.getBoundingClientRect();
+        if (tbRect.bottom > 0) {
+          scroller.style.top = Math.round(tbRect.bottom) + "px";
+        }
+      }
+      var ch = scroller.clientHeight;
+      if (ch > 0) {
+        inner.style.height = (ch + 1) + "px";
+      }
+    }
+
     function switchView(viewName) {
       currentView = viewName;
       var isSess = (viewName === "session");
       document.documentElement.classList.toggle("in-session-lock", isSess);
       document.body.classList.toggle("in-session-lock", isSess);
-      if (isSess) window.scrollTo(0, 0);
+      if (isSess) {
+        window.scrollTo(0, 0);
+        requestAnimationFrame(function () {
+          syncSessionBounceHeight();
+          syncPillToStageTextCenter();
+        });
+      } else {
+        syncSessionBounceHeight();
+      }
       var views = ["home", "session", "test", "library", "sync"];
       for (var i = 0; i < views.length; i++) {
         var sec = document.getElementById("view-" + views[i]);
@@ -11808,7 +11860,7 @@
         var topPad = tier >= 1 ? "pt-2.5 pb-2" : "pt-3 pb-2.5";
         bTopZone.className = "word-zone-rel shrink-0 flex flex-col items-center justify-center text-center " + topPad;
         bStack.className = stackCls + " flex-1 min-h-0";
-        bScroll.className = stackCls + " flex-1 min-h-0 overflow-y-auto hide-scroll";
+        bScroll.className = stackCls + " flex-1 min-h-0 overflow-hidden";
         bRate.className = (sessionRevealed ? "" : "hidden ") + stackCls + " shrink-0";
         bActRow.className = "flex items-center " + (tier === 2 ? "gap-[6px]" : (tier === 1 ? "gap-[7.5px]" : "gap-[9px]"));
         var cardPad = tier === 2 ? "back-exp-card px-3.5 py-1" : (tier === 1 ? "back-exp-card px-3.5 py-1.5" : "back-exp-card px-3.5 py-2");
@@ -11865,7 +11917,7 @@
           subNoteEl.classList.add("hidden");
         }
       }
-      requestAnimationFrame(syncPillToStageTextCenter);
+      requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
 
       document.getElementById("cardTrapText").textContent = item.trap;
       document.getElementById("cardMeaningText").textContent = item.meaning;
@@ -11965,7 +12017,7 @@
         banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70 truncate";
         banner.textContent = "已记「不认识」· 本组内将循环重现并排入首轮复习";
       }
-      requestAnimationFrame(syncPillToStageTextCenter);
+      requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
 
       document.getElementById("cardFrontPrompt").classList.add("hidden");
       document.getElementById("cardBackDetail").classList.remove("hidden");
@@ -12688,10 +12740,16 @@
       if (!kw) {
         panel.classList.add("hidden");
         clearBtn.classList.add("hidden");
+        document.documentElement.classList.remove("search-open");
+        document.body.classList.remove("search-open");
+        syncSessionBounceHeight();
         return;
       }
       clearBtn.classList.remove("hidden");
       panel.classList.remove("hidden");
+      document.documentElement.classList.add("search-open");
+      document.body.classList.add("search-open");
+      syncSessionBounceHeight();
 
       var swappedKw = (kw.length === 4 && /^[\u4e00-\u9fff]{4}$/.test(kw))
         ? (kw.slice(2, 4) + kw.slice(0, 2))
@@ -12836,9 +12894,14 @@
       }
     });
     window.addEventListener("resize", function () {
+      syncSessionBounceHeight();
       syncPillToStageTextCenter();
       if (!document.getElementById("appToast").classList.contains("hidden")) positionToastCleanly();
     });
+    window.addEventListener("load", syncSessionBounceHeight);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncSessionBounceHeight);
+    }
 
     document.getElementById("btnRevealAnswer").addEventListener("click", function () {
       revealCurrentCard();
@@ -12905,6 +12968,9 @@
 
     document.getElementById("btnCloseSearchPanel").addEventListener("click", function () {
       document.getElementById("searchResultsPanel").classList.add("hidden");
+      document.documentElement.classList.remove("search-open");
+      document.body.classList.remove("search-open");
+      syncSessionBounceHeight();
     });
 
     // Delegated clicks for search results & library cards
@@ -14199,32 +14265,9 @@
       window.addEventListener("focus", checkStudyDayRolloverOnWake);
       window.__checkStudyDayRolloverOnWake = checkStudyDayRolloverOnWake;
     })();
-
-    // 锁定底部边界防 iOS 橡皮筋上拉回弹撑大底部缝隙（内部弹窗滚动容器不受影响）
-    (function () {
-      var startY = 0;
-      document.addEventListener("touchstart", function (e) {
-        if (e.touches && e.touches.length === 1) {
-          startY = e.touches[0].clientY;
-        }
-      }, { passive: true });
-      document.addEventListener("touchmove", function (e) {
-        if (!e.touches || e.touches.length !== 1) return;
-        if (e.target && e.target.closest(".overflow-y-auto, input, textarea, select")) return;
-        var curY = e.touches[0].clientY;
-        var dy = curY - startY;
-        var docEl = document.documentElement;
-        var maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
-        var curScroll = window.pageYOffset || docEl.scrollTop || 0;
-        // 在顶部下拉或底部上拉越界时阻断橡皮筋拉伸，使底部卡片与菜单栏间距恒定不变大
-        if ((dy < 0 && curScroll >= maxScroll - 1) || (dy > 0 && curScroll <= 0)) {
-          if (e.cancelable) e.preventDefault();
-        }
-      }, { passive: false });
-    })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=29", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
