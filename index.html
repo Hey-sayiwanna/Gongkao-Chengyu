@@ -15,15 +15,17 @@
         var saved = window.localStorage.getItem("bubei_theme_pref_v1");
         var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         var useDark = saved === "dark" || (!saved && sysDark);
+        var bgHex = useDark ? "#0b1120" : "#f2f4f8";
         document.documentElement.setAttribute("data-theme", useDark ? "dark" : "light");
+        document.documentElement.style.backgroundColor = bgHex;
         var mt = document.getElementById("metaThemeColor");
-        if (mt) mt.setAttribute("content", useDark ? "#0b1120" : "#f2f4f8");
+        if (mt) mt.setAttribute("content", bgHex);
       } catch (e) {}
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=29" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=29" />
+  <link rel="manifest" href="./manifest.json?v=30" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=30" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -41,10 +43,14 @@
       --ok-text: #047857;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      transition: none !important;
+    }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at 15% 10%, #e0e7ff 0%, #f3f4f8 42%, #fdf2f8 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      background-color: #f2f4f8;
+      background-image: radial-gradient(circle at 15% 10%, #e0e7ff 0%, #f3f4f8 42%, #fdf2f8 100%);
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
@@ -295,6 +301,16 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .anim-in { animation: fadeSlideUp 0.2s ease-out; }
+    @keyframes fadeOpacityOnly {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+    .anim-fade-only { animation: fadeOpacityOnly 0.16s ease-out; }
+    /* 严禁 #view-session 及其祖先出现任何 transform/filter，确保内部 fixed 橡皮筋层永远锚定根视口 */
+    #view-session {
+      transform: none !important;
+      animation: none !important;
+    }
 
     /* 锁定「公考 90% 覆盖应试核心总词书」主卡：日夜恒定深靛石板底色，严禁被深色模式或浏览器反色插件反白！ */
     .hero-master-card {
@@ -341,7 +357,8 @@
       color-scheme: dark;
     }
     html[data-theme="dark"] body {
-      background:
+      background-color: #0b1120 !important;
+      background-image:
         radial-gradient(circle at 14% 10%, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 45%),
         radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 46%),
         radial-gradient(circle at 50% 94%, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0) 50%),
@@ -947,7 +964,7 @@
     </main>
 
     <!-- ACTIVE STUDY / REVIEW FLASHCARD SESSION -->
-    <section id="view-session" class="hidden gap-2.5 anim-in">
+    <section id="view-session" class="hidden gap-2.5">
       <div class="session-top-bar shrink-0">
         <button id="btnExitSession" type="button" class="session-top-left btn-tap glass-card px-3 py-1.5 text-xs font-semibold text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
           <span>← 返回</span>
@@ -1032,7 +1049,7 @@
         </div>
 
         <!-- Back View: 单成语横向胶囊 + 双词 29px 大字平铺配右侧竖直胶囊（精准落在 (1/7) 正下方） -->
-        <div id="cardBackDetail" class="hidden flex-1 min-h-0 flex flex-col justify-between anim-in">
+        <div id="cardBackDetail" class="hidden flex-1 min-h-0 flex flex-col justify-between anim-fade-only">
           <div id="backTopWordZone" class="word-zone-rel shrink-0 flex flex-col items-center justify-center text-center pt-3 pb-2.5">
             <div id="backWordPinyinAnchor" class="word-title-anchor">
               <div id="cardWordTitle" class="text-[31px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">如履薄冰</div>
@@ -11573,22 +11590,54 @@
       if (topBar) {
         var tbRect = topBar.getBoundingClientRect();
         if (tbRect.bottom > 0) {
-          scroller.style.top = Math.round(tbRect.bottom) + "px";
+          var nextTop = Math.round(tbRect.bottom) + "px";
+          if (scroller.style.top !== nextTop) {
+            scroller.style.top = nextTop;
+          }
         }
       }
       var ch = scroller.clientHeight;
       if (ch > 0) {
-        inner.style.height = (ch + 1) + "px";
+        var targetH = (ch + 1) + "px";
+        if (inner.style.height !== targetH) {
+          inner.style.height = targetH;
+        }
       }
     }
 
-    function switchView(viewName) {
-      currentView = viewName;
-      var isSess = (viewName === "session");
-      document.documentElement.classList.toggle("in-session-lock", isSess);
-      document.body.classList.toggle("in-session-lock", isSess);
-      if (isSess) {
+    // ResizeObserver 自动守护：无论何时进入学习页或视口变化，只要 scroller 高度就绪立即同步 +1px 回弹高度
+    (function attachSessionBounceObserver() {
+      if (typeof ResizeObserver === "undefined") return;
+      var ro = new ResizeObserver(function () {
+        if (currentView === "session") {
+          syncSessionBounceHeight();
+          syncPillToStageTextCenter();
+        }
+      });
+      window.addEventListener("DOMContentLoaded", function () {
+        var sc = document.getElementById("sessionBounceScroller");
+        if (sc) ro.observe(sc);
+      });
+      var scNow = document.getElementById("sessionBounceScroller");
+      if (scNow) ro.observe(scNow);
+    })();
+
+    function closeGlobalSearchCleanly(clearInputVal) {
+      var panel = document.getElementById("searchResultsPanel");
+      var clearBtn = document.getElementById("btnClearSearch");
+      var inp = document.getElementById("globalSearchInput");
+      if (clearInputVal && inp) inp.value = "";
+      if (clearInputVal && clearBtn) clearBtn.classList.add("hidden");
+      if (panel) panel.classList.add("hidden");
+      var wasOpen = document.body.classList.contains("search-open");
+      document.documentElement.classList.remove("search-open");
+      document.body.classList.remove("search-open");
+      if (wasOpen && currentView === "session") {
         window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        syncSessionBounceHeight();
+        syncPillToStageTextCenter();
         requestAnimationFrame(function () {
           syncSessionBounceHeight();
           syncPillToStageTextCenter();
@@ -11596,6 +11645,27 @@
       } else {
         syncSessionBounceHeight();
       }
+    }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      var isSess = (viewName === "session");
+      // 0. 切换主视图或进入背词时自动收起残留搜索面板，避免搜索浮层遮挡新页面
+      var sPanel = document.getElementById("searchResultsPanel");
+      if (sPanel && !sPanel.classList.contains("hidden")) {
+        sPanel.classList.add("hidden");
+      }
+      document.documentElement.classList.remove("search-open");
+      document.body.classList.remove("search-open");
+
+      // 1. 先解锁并归零窗口滚动（防止从首页下方卡片点进来时带着非零 scrollY 锁死视口）
+      document.documentElement.classList.remove("in-session-lock");
+      document.body.classList.remove("in-session-lock");
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
+      // 2. 先切换各视图显隐，确保 #view-session 已真实可见后再测量几何高度
       var views = ["home", "session", "test", "library", "sync"];
       for (var i = 0; i < views.length; i++) {
         var sec = document.getElementById("view-" + views[i]);
@@ -11603,6 +11673,28 @@
           if (views[i] === viewName) sec.classList.remove("hidden");
           else sec.classList.add("hidden");
         }
+      }
+
+      // 3. 锁定单屏模式并立即在 0ms + rAF + 60ms 三重同步 +1px 原生回弹层高度！
+      if (isSess) {
+        document.documentElement.classList.add("in-session-lock");
+        document.body.classList.add("in-session-lock");
+        var scEl = document.getElementById("sessionBounceScroller");
+        if (scEl) scEl.scrollTop = 0;
+        syncSessionBounceHeight();
+        syncPillToStageTextCenter();
+        requestAnimationFrame(function () {
+          syncSessionBounceHeight();
+          syncPillToStageTextCenter();
+        });
+        setTimeout(function () {
+          if (currentView === "session") {
+            syncSessionBounceHeight();
+            syncPillToStageTextCenter();
+          }
+        }, 60);
+      } else {
+        syncSessionBounceHeight();
       }
       var navBtns = document.querySelectorAll(".nav-tab");
       for (var j = 0; j < navBtns.length; j++) {
@@ -11917,8 +12009,6 @@
           subNoteEl.classList.add("hidden");
         }
       }
-      requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
-
       document.getElementById("cardTrapText").textContent = item.trap;
       document.getElementById("cardMeaningText").textContent = item.meaning;
       document.getElementById("cardUsageText").textContent = item.usage || "结合真题语境对比记忆。";
@@ -11935,12 +12025,17 @@
       var favBtn = document.getElementById("btnSessionFav");
       favBtn.textContent = isFav ? "★ 已收藏" : "☆ 收藏";
       favBtn.className = isFav
-        ? "btn-tap glass-card px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-600 whitespace-nowrap"
-        : "btn-tap glass-card px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-600 whitespace-nowrap";
+        ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+        : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap";
 
       document.getElementById("cardFrontPrompt").classList.remove("hidden");
       document.getElementById("cardBackDetail").classList.add("hidden");
       document.getElementById("cardRatingBar").classList.add("hidden");
+      var scCard = document.getElementById("sessionBounceScroller");
+      if (scCard) scCard.scrollTop = 0;
+      syncSessionBounceHeight();
+      syncPillToStageTextCenter();
+      requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
     }
 
     // 选择「认识 / 模糊 / 不认识」后立即揭晓解析并后台自动执行艾宾浩斯排期
@@ -12017,11 +12112,12 @@
         banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70 truncate";
         banner.textContent = "已记「不认识」· 本组内将循环重现并排入首轮复习";
       }
-      requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
-
       document.getElementById("cardFrontPrompt").classList.add("hidden");
       document.getElementById("cardBackDetail").classList.remove("hidden");
       document.getElementById("cardRatingBar").classList.remove("hidden");
+      syncSessionBounceHeight();
+      syncPillToStageTextCenter();
+      requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
       renderHomeStats();
     }
 
@@ -12252,12 +12348,13 @@
 
       activeQuizIdx = 0;
       activeQuizCorrect = 0;
+      window.scrollTo(0, 0);
       document.getElementById("testHubPanel").classList.add("hidden");
       document.getElementById("quizRunnerPanel").classList.remove("hidden");
       document.getElementById("quizQuestionBox").classList.remove("hidden");
       document.getElementById("quizSummaryBox").classList.add("hidden");
       document.getElementById("quizTitleBadge").textContent =
-        mode === "real" ? "历年公考真题测验" : (mode === "trap" ? "望文生义与易错词挑战" : "错题本清零专练");
+        mode === "real" ? "历年公考真题测验" : (mode === "trap" ? "望文生义与易错词挑战" : (mode === "sentiment" ? "四字成语褒贬秒判特训" : "错题本清零专练"));
 
       renderQuizQuestion();
     }
@@ -12738,11 +12835,8 @@
       var panel = document.getElementById("searchResultsPanel");
       var clearBtn = document.getElementById("btnClearSearch");
       if (!kw) {
-        panel.classList.add("hidden");
-        clearBtn.classList.add("hidden");
-        document.documentElement.classList.remove("search-open");
-        document.body.classList.remove("search-open");
-        syncSessionBounceHeight();
+        closeGlobalSearchCleanly(false);
+        if (clearBtn) clearBtn.classList.add("hidden");
         return;
       }
       clearBtn.classList.remove("hidden");
@@ -12967,10 +13061,7 @@
     });
 
     document.getElementById("btnCloseSearchPanel").addEventListener("click", function () {
-      document.getElementById("searchResultsPanel").classList.add("hidden");
-      document.documentElement.classList.remove("search-open");
-      document.body.classList.remove("search-open");
-      syncSessionBounceHeight();
+      closeGlobalSearchCleanly(false);
     });
 
     // Delegated clicks for search results & library cards
@@ -13158,14 +13249,7 @@
           var msgEl = document.getElementById("syncStatusMsg");
           // Case 1: Full state backup
           if (data && data.state && typeof data.state === "object") {
-            state.records = data.state.records || state.records;
-            state.dismissed = data.state.dismissed || state.dismissed;
-            state.favorites = data.state.favorites || state.favorites;
-            state.enrolledDict = data.state.enrolledDict || state.enrolledDict;
-            state.wrongBook = Array.isArray(data.state.wrongBook) ? data.state.wrongBook : state.wrongBook;
-            if (Array.isArray(data.state.customWords)) {
-              state.customWords = data.state.customWords;
-            }
+            state = mergeIdiomStates(state, data.state);
             saveState();
             refreshAllViews();
             msgEl.textContent = "✓ 成功恢复跨设备学习进度与剔除名单。";
@@ -13229,9 +13313,45 @@
     });
 
     // Keyboard shortcuts for Mac desktop / iPad keyboard users (对标「不背单词」Mac快捷键：1/Q认识，2/W模糊，3/E不认识，空格/回车下一词，R记错了)
+    ["modalAddWord", "modalConfirmReset", "modalStudySettings"].forEach(function (mid) {
+      var mEl = document.getElementById(mid);
+      if (!mEl) return;
+      mEl.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.id === mid) {
+          if (mid === "modalAddWord") closeAddModal();
+          else mEl.classList.add("hidden");
+        }
+      });
+    });
+
+    function isAnyOverlayModalOpen() {
+      var ids = ["modalAddWord", "modalConfirmReset", "modalStudySettings", "modalYesterdayReview", "modalSessionCelebrate"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && !el.classList.contains("hidden")) return ids[i];
+      }
+      return null;
+    }
+
     document.addEventListener("keydown", function (e) {
+      var openModalId = isAnyOverlayModalOpen();
+      if (openModalId) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (openModalId === "modalAddWord") closeAddModal();
+          else document.getElementById(openModalId).classList.add("hidden");
+        }
+        return;
+      }
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (document.body.classList.contains("search-open")) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeGlobalSearchCleanly(false);
+        }
+        return;
+      }
       if (currentView !== "session") return;
 
       var k = (e.key || "").toLowerCase();
@@ -13799,10 +13919,18 @@
           moonEl.classList.remove("hidden");
         }
       }
-      var mt = document.getElementById("metaThemeColor");
-      if (mt) {
-        mt.setAttribute("content", isDark ? "#0b1120" : "#f2f4f8");
+      var bgHex = isDark ? "#0b1120" : "#f2f4f8";
+      document.documentElement.style.backgroundColor = bgHex;
+      if (document.body) document.body.style.backgroundColor = bgHex;
+      var oldMetas = document.querySelectorAll('meta[name="theme-color"]');
+      for (var mIdx = 0; mIdx < oldMetas.length; mIdx++) {
+        if (oldMetas[mIdx].parentNode) oldMetas[mIdx].parentNode.removeChild(oldMetas[mIdx]);
       }
+      var freshMeta = document.createElement("meta");
+      freshMeta.id = "metaThemeColor";
+      freshMeta.name = "theme-color";
+      freshMeta.content = bgHex;
+      document.head.appendChild(freshMeta);
       if (persistChoice) {
         try {
           window.localStorage.setItem(THEME_PREF_KEY, isDark ? "dark" : "light");
@@ -14267,7 +14395,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=29", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=30", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
