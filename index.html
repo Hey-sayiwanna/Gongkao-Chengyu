@@ -22,8 +22,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=22" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=22" />
+  <link rel="manifest" href="./manifest.json?v=25" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=25" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -48,12 +48,11 @@
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: calc(124px + env(safe-area-inset-bottom, 14px));
+      padding-bottom: calc(132px + env(safe-area-inset-bottom, 14px));
     }
     .bottom-float-nav {
-      bottom: max(12px, calc(env(safe-area-inset-bottom, 14px) - 8px));
+      bottom: max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px));
     }
-    /* 背词一屏锁定模式：保留原版顶栏与搜索框尺寸，卡片自然贴近底栏（仅留 12px 呼吸缝，不留大空档） */
     html.in-session-lock:not(.search-open),
     body.in-session-lock:not(.search-open) {
       height: 100vh;
@@ -63,10 +62,9 @@
       padding-bottom: 0 !important;
       overscroll-behavior: none;
     }
-    /* 50px 底栏 + 12px 精致间距 = 62px */
     body.in-session-lock:not(.search-open) > #appMainShell {
-      height: calc(100vh - 62px - max(12px, calc(env(safe-area-inset-bottom, 14px) - 8px)));
-      height: calc(100dvh - 62px - max(12px, calc(env(safe-area-inset-bottom, 14px) - 8px)));
+      height: calc(100vh - 65px - max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
+      height: calc(100dvh - 65px - max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
       display: flex;
       flex-direction: column;
     }
@@ -79,22 +77,37 @@
     body.in-session-lock:not(.search-open) #sessionCardBox {
       flex: 1 1 0%;
       min-height: 0;
-      max-height: 640px;
+      max-height: 660px;
     }
 
-    /* 统一背面卡片与底部胶囊的等距栈（所有空隙严格相等 = 10px） */
+    /* 背面五层严格等距栈（❌ -> ✅ -> 📌 -> 状态胶囊 -> 底部双大键，每道空隙严格相等） */
     .equal-gap-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .equal-gap-stack-tight {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 7.5px;
+    }
+    .equal-gap-stack-ultra {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    #cardBackScrollArea > .back-exp-card {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    /* 圆润糖果褒贬胶囊：精准锚定在「短时强化」正下方 ×「成语+拼音整体中线」交点处 */
+    /* 顶部标题区相对定位容器：单成语放横向胶囊，双词平铺在最右侧 (1/7) 正下方放精致竖直胶囊！ */
+    .word-zone-rel {
+      position: relative;
+      width: 100%;
+    }
     .word-title-anchor {
       position: relative;
       display: flex;
@@ -103,21 +116,36 @@
       justify-content: center;
       width: 100%;
     }
+    /* 紧凑精致 VS 连接符，省出横向宽度给 29px-30px 大字双词平铺 */
+    .vs-slim-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: #6366f1;
+      margin: 0 3.5px;
+      vertical-align: middle;
+      transform: translateY(-2px);
+    }
+    html[data-theme="dark"] .vs-slim-tag {
+      color: #a5b4fc !important;
+    }
+
+    /* 横向糖果胶囊（用于单四字成语） */
     .sentiment-cute-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 5px 11px;
+      padding: 5.5px 11.5px;
       min-width: 74px;
-      min-height: 29px;
+      min-height: 30px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 800;
       letter-spacing: 0.02em;
       line-height: 1;
       white-space: nowrap;
-      transition: transform 0.18s ease;
     }
     .sentiment-cute-pill > span:first-child {
       filter: drop-shadow(0 1px 1px rgba(30, 41, 59, 0.18));
@@ -125,9 +153,34 @@
     .sentiment-intersection-pos {
       position: absolute;
       right: 11px;
-      top: 50%;
+      top: calc(50% + 2px);
       transform: translateY(-50%);
     }
+
+    /* 竖直糖果胶囊（用于双词/多词一行大字平铺，精准落在右侧 (1/7) 正下方的竖向留白列！） */
+    .sentiment-vertical-pill {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 26px;
+      padding: 6px 0;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.12;
+      z-index: 2;
+    }
+    .sentiment-vertical-pill .v-char {
+      display: block;
+      line-height: 1.1;
+    }
+
     .sentiment-pill-pos {
       background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%);
       color: #065f46;
@@ -337,7 +390,7 @@
 
     /* 底部提示条（#appToast）：精准锚定在卡片底边与底部导航栏顶边正中间的空白带，单行/双行文字全部严格水平居中 */
     #appToast {
-      bottom: calc(68px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 8px)));
+      bottom: calc(74px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
       left: 50% !important;
       transform: translate(-50%, 50%);
       width: max-content;
@@ -629,7 +682,7 @@
       </div>
     </header>
 
-    <!-- Global Search Bar (保留原版大小与样式) -->
+    <!-- Global Search Bar -->
     <div class="relative mb-2.5 sm:mb-4 shrink-0">
       <input
         id="globalSearchInput"
@@ -890,7 +943,7 @@
         </div>
       </div>
 
-      <!-- Flashcard Box (全屏饱满贴合底栏 · 背面五层等距空隙栈) -->
+      <!-- Flashcard Box -->
       <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
         <!-- 顶部公共两行：分类标签 + 熟悉度条 -->
         <div class="shrink-0">
@@ -913,18 +966,16 @@
           </div>
         </div>
 
-        <!-- Front View: 成语与提示框在上中部舒展，底部三枚果冻按钮稳稳沉底（中间自然留出 ~60px 空白带供「记错了」黑框零遮挡悬停） -->
+        <!-- Front View -->
         <div id="cardFrontPrompt" class="flex-1 min-h-0 flex flex-col justify-between pt-2 pb-0.5">
           <div class="flex-1 min-h-0 flex flex-col justify-evenly">
-            <div class="text-center">
+            <div id="frontWordZoneRel" class="word-zone-rel text-center">
               <div class="word-title-anchor">
-                <div id="cardWordTitleFront" class="text-[32px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">安土重迁</div>
-                <div id="cardPinyinFront" class="text-sm text-slate-500 mt-1.5 font-mono">ān tǔ zhòng qiān</div>
+                <div id="cardWordTitleFront" class="text-[32px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">如履薄冰</div>
                 <span id="cardSentimentFrontBadge" class="hidden sentiment-cute-pill sentiment-pill-neu sentiment-intersection-pos">☁️ 中性</span>
               </div>
-              <div id="frontSentimentFallbackRow" class="hidden mt-2 flex justify-center">
-                <span id="cardSentimentFrontFallbackBadge" class="sentiment-cute-pill sentiment-pill-neu">☁️ 中性</span>
-              </div>
+              <div id="cardPinyinFront" class="text-sm text-slate-500 mt-1.5 font-mono">rú lǚ bó bīng</div>
+              <span id="cardSentimentFrontVertBadge" class="hidden sentiment-vertical-pill sentiment-pill-neg"></span>
             </div>
 
             <div id="cardFrontContextBox" class="p-4 rounded-2xl bg-slate-100/80 border border-slate-200/70 text-center space-y-1.5">
@@ -957,53 +1008,50 @@
           </div>
         </div>
 
-        <!-- Back View: 上方成语弹性居中呼吸 + 下方五层严格等距空隙栈（❌ -> ✅ -> 📌 -> ✓已判认识胶囊 -> 底部双胶囊，每处空隙完全相等！） -->
+        <!-- Back View: 单成语横向胶囊 + 双词 29px 大字平铺配右侧竖直胶囊（精准落在 (1/7) 正下方） -->
         <div id="cardBackDetail" class="hidden flex-1 min-h-0 flex flex-col justify-between anim-in">
-          <div class="flex-1 min-h-[68px] flex flex-col items-center justify-center text-center py-1">
+          <div id="backTopWordZone" class="word-zone-rel shrink-0 flex flex-col items-center justify-center text-center pt-3 pb-2.5">
             <div id="backWordPinyinAnchor" class="word-title-anchor">
-              <div id="cardWordTitle" class="text-[30px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">安土重迁</div>
-              <div id="cardPinyin" class="text-[13px] sm:text-sm text-slate-500 mt-1.5 font-mono">ān tǔ zhòng qiān</div>
+              <div id="cardWordTitle" class="text-[31px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">如履薄冰</div>
               <span id="cardSentimentBackBox" class="sentiment-cute-pill sentiment-pill-neu sentiment-intersection-pos">
                 <span id="cardSentimentBackIcon">☁️</span>
                 <span id="cardSentimentBackText">中性</span>
               </span>
             </div>
-            <div id="backSentimentLongWordRow" class="hidden mt-1.5 flex justify-center">
-              <span id="cardSentimentBackFallbackBox" class="sentiment-cute-pill sentiment-pill-neu">☁️ 中性</span>
-            </div>
+            <div id="cardPinyin" class="text-[13px] sm:text-sm text-slate-500 mt-1 font-mono">rú lǚ bó bīng</div>
+            <span id="cardSentimentBackVertBox" class="hidden sentiment-vertical-pill sentiment-pill-neg"></span>
           </div>
 
-          <div id="cardBackBottomStack" class="equal-gap-stack shrink-0">
-            <div id="cardBackScrollArea" class="equal-gap-stack overflow-y-auto hide-scroll">
-              <div id="backBoxTrap" class="px-3.5 py-2 rounded-2xl bg-rose-50/90 border border-rose-200/70">
+          <div id="cardBackBottomStack" class="equal-gap-stack flex-1 min-h-0">
+            <div id="cardBackScrollArea" class="equal-gap-stack flex-1 min-h-0 overflow-y-auto hide-scroll">
+              <div id="backBoxTrap" class="back-exp-card px-3.5 py-2 rounded-2xl bg-rose-50/90 border border-rose-200/70">
                 <div class="text-xs font-bold text-rose-700 mb-0.5">❌ 常见望文生义 / 误用陷阱</div>
-                <div id="cardTrapText" class="text-[13px] sm:text-sm text-rose-950 leading-snug"></div>
+                <div id="cardTrapText" class="text-[13px] sm:text-sm text-rose-950 leading-[1.42]"></div>
               </div>
-              <div id="backBoxMeaning" class="px-3.5 py-2 rounded-2xl bg-emerald-50/90 border border-emerald-200/70">
+              <div id="backBoxMeaning" class="back-exp-card px-3.5 py-2 rounded-2xl bg-emerald-50/90 border border-emerald-200/70">
                 <div class="flex items-center justify-between gap-2 mb-0.5">
                   <span class="text-xs font-bold text-emerald-800">✅ 公考权威本义与辨析边界</span>
                   <span id="cardSentimentSubNote" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full truncate max-w-[145px]"></span>
                 </div>
-                <div id="cardMeaningText" class="text-[13px] sm:text-sm text-slate-900 leading-snug"></div>
+                <div id="cardMeaningText" class="text-[13px] sm:text-sm text-slate-900 leading-[1.42]"></div>
               </div>
-              <div id="backBoxUsage" class="px-3.5 py-2 rounded-2xl bg-slate-50/95 border border-slate-200/80">
+              <div id="backBoxUsage" class="back-exp-card px-3.5 py-2 rounded-2xl bg-slate-50/95 border border-slate-200/80">
                 <div class="flex items-center justify-between gap-2 mb-0.5">
                   <span class="text-xs font-bold text-slate-600">📌 考场语境与搭配提示</span>
                   <a id="cardSourceLink" href="http://www.fjsgwy.org/2026/0916/70485.html" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-600 hover:underline shrink-0">查看考源出处 ↗</a>
                 </div>
-                <div id="cardUsageText" class="text-[13px] sm:text-sm text-slate-700 leading-snug"></div>
+                <div id="cardUsageText" class="text-[13px] sm:text-sm text-slate-700 leading-[1.42]"></div>
                 <span id="cardMemoryMeta" class="hidden">艾宾浩斯自动排期中</span>
               </div>
             </div>
 
-            <!-- 无分割横线：已判认识横向胶囊与上下卡片/按钮严格同间距 (10px) -->
-            <div id="cardRatingBar" class="hidden equal-gap-stack">
-              <div id="cardLoopFeedbackBanner" class="text-[11px] text-center font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 truncate"></div>
-              <div id="cardBottomActionRow" class="flex items-center gap-2.5">
-                <button id="btnRegretWrong" type="button" class="hidden btn-tap py-2.5 px-3.5 sm:px-4 rounded-2xl bg-rose-100 text-rose-800 hover:bg-rose-200 text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap" title="快捷键 R：改判为不认识并重置熟悉度">
+            <div id="cardRatingBar" class="hidden equal-gap-stack shrink-0">
+              <div id="cardLoopFeedbackBanner" class="text-xs text-center font-semibold px-3 py-2 rounded-xl bg-slate-100 text-slate-600 truncate"></div>
+              <div id="cardBottomActionRow" class="flex items-center gap-[9px]">
+                <button id="btnRegretWrong" type="button" class="hidden btn-tap min-h-[46px] py-3 px-4 rounded-2xl bg-rose-100 text-rose-800 hover:bg-rose-200 text-[13.5px] sm:text-sm font-extrabold shrink-0 whitespace-nowrap" title="快捷键 R：改判为不认识并重置熟悉度">
                   记错了 · 改判不认识
                 </button>
-                <button id="btnNextCardAfterRate" type="button" class="btn-tap flex-1 py-2.5 px-4 sm:px-5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 text-xs sm:text-sm font-extrabold shadow-sm whitespace-nowrap">
+                <button id="btnNextCardAfterRate" type="button" class="btn-tap flex-1 min-h-[46px] py-3 px-4 sm:px-5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 text-[14px] sm:text-base font-extrabold shadow-sm whitespace-nowrap">
                   下一词 →（空格键）
                 </button>
               </div>
@@ -1470,17 +1518,17 @@
   </div>
 
   <!-- Bottom Liquid Glass Floating Navigation -->
-  <nav class="fixed bottom-float-nav left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md glass-pill rounded-full p-1.5 flex items-center justify-between">
-    <button data-nav="home" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-[13px] font-bold bg-slate-900 text-white">
+  <nav class="fixed bottom-float-nav left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.75rem)] max-w-md glass-pill rounded-full p-2 flex items-center justify-between">
+    <button data-nav="home" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-bold bg-slate-900 text-white">
       学习
     </button>
-    <button data-nav="test" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-[13px] font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="test" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900">
       测试
     </button>
-    <button data-nav="library" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-[13px] font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="library" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900">
       筛词库
     </button>
-    <button data-nav="sync" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-[13px] font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="sync" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900">
       桌面与同步
     </button>
   </nav>
@@ -11347,24 +11395,100 @@
     var currentSentFilter = "all";
 
     function getCuteSentimentVisual(sent) {
-      if (sent === "褒义") return { cls: "sentiment-cute-pill sentiment-pill-pos", icon: "🌟", shortText: "褒义" };
-      if (sent === "贬义") return { cls: "sentiment-cute-pill sentiment-pill-neg", icon: "💥", shortText: "贬义" };
-      if (sent === "褒贬对比") return { cls: "sentiment-cute-pill sentiment-pill-dual", icon: "🎭", shortText: "对比" };
-      return { cls: "sentiment-cute-pill sentiment-pill-neu", icon: "☁️", shortText: "中性" };
+      if (sent === "褒义") return { cls: "sentiment-pill-pos", icon: "🌟", shortText: "褒义" };
+      if (sent === "贬义") return { cls: "sentiment-pill-neg", icon: "💥", shortText: "贬义" };
+      if (sent === "褒贬对比") return { cls: "sentiment-pill-dual", icon: "🎭", shortText: "对比" };
+      return { cls: "sentiment-pill-neu", icon: "☁️", shortText: "中性" };
+    }
+
+    function buildVerticalPillInner(sVis) {
+      var chars = String(sVis.shortText || "").split("");
+      return chars.map(function (c) {
+        return '<span class="v-char">' + c + '</span>';
+      }).join("");
+    }
+
+    function escapeWordHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // 单成语 32px/31px；双成语平铺 30px/29px（仅比单成语小一个字号！）
+    function renderHeroWordFlat(el, rawWord, isFront) {
+      if (!el) return { parenHint: "", useVertPill: false };
+      var w = String(rawWord || "").trim();
+      el.style.letterSpacing = "";
+      if (w.length <= 5) {
+        el.className = (isFront ? "text-[32px]" : "text-[31px]") + " sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900 whitespace-nowrap";
+        el.textContent = w;
+        return { parenHint: "", useVertPill: false };
+      }
+      var mainW = w;
+      var parenHint = "";
+      var mParen = w.match(/^(.+?)（([^）]+)）$/);
+      if (mParen && mParen[1].length >= 5) {
+        mainW = mParen[1].trim();
+        parenHint = mParen[2].trim();
+      }
+      if (mainW.indexOf(" vs ") >= 0) {
+        var parts = mainW.split(/\s+vs\s+/);
+        var cjkChars = parts.join("").length;
+        // Short 2-char vs 2-char (e.g. 截止 vs 截至): only 4 CJK chars! Fits 30px/29px easily AND can even use horizontal or vertical pill cleanly
+        var sz = "text-[29px]";
+        if (parts.length === 2 && cjkChars <= 4) {
+          sz = isFront ? "text-[30px]" : "text-[29px]";
+        } else if (parts.length === 2 && cjkChars <= 8) {
+          // 走马观花 vs 浮光掠影: 30px Front / 29px Back (just ONE step smaller than 32px/31px single idiom!)
+          sz = isFront ? "text-[30px]" : "text-[29px]";
+          el.style.letterSpacing = "-0.025em";
+        } else if (parts.length === 2 && cjkChars <= 10) {
+          sz = "text-[23.5px]";
+          el.style.letterSpacing = "-0.025em";
+        } else if (cjkChars <= 6) {
+          sz = "text-[26px]";
+          el.style.letterSpacing = "-0.02em";
+        } else if (cjkChars <= 9) {
+          sz = "text-[20px]";
+          el.style.letterSpacing = "-0.02em";
+        } else {
+          sz = "text-[17.5px]";
+          el.style.letterSpacing = "-0.025em";
+        }
+        el.className = sz + " sm:text-3xl leading-tight font-extrabold text-slate-900 whitespace-nowrap";
+        el.innerHTML = parts.map(function (p) { return escapeWordHtml(p); }).join('<span class="vs-slim-tag">vs</span>');
+        return { parenHint: parenHint, useVertPill: true };
+      }
+      if (mainW.indexOf(" / ") >= 0) {
+        var segs = mainW.split(/\s+\/\s+/);
+        var cjk2 = segs.join("").length;
+        var sz2 = cjk2 <= 8 ? (isFront ? "text-[30px]" : "text-[29px]") : "text-[17.5px]";
+        el.style.letterSpacing = "-0.025em";
+        el.className = sz2 + " sm:text-3xl leading-tight font-extrabold text-slate-900 whitespace-nowrap";
+        el.innerHTML = segs.map(function (p) { return escapeWordHtml(p); }).join('<span class="vs-slim-tag">/</span>');
+        return { parenHint: parenHint, useVertPill: true };
+      }
+      var szPlain = mainW.length <= 7 ? "text-[28px]" : (mainW.length <= 9 ? "text-[25px]" : "text-[21px]");
+      el.style.letterSpacing = "-0.02em";
+      el.className = szPlain + " sm:text-3xl leading-tight font-extrabold text-slate-900 whitespace-nowrap";
+      el.textContent = mainW;
+      return { parenHint: parenHint, useVertPill: true };
     }
 
     function syncPillToStageTextCenter() {
       var stageEl = document.getElementById("cardFamiliarityStageText");
-      if (!stageEl) return;
+      var famRow = document.getElementById("familiarityBarRow");
+      if (!stageEl || !famRow) return;
       var stageRect = stageEl.getBoundingClientRect();
+      var famRect = famRow.getBoundingClientRect();
       if (!stageRect.width) return;
       var stageCenterX = stageRect.left + stageRect.width / 2;
-      var pills = [
+
+      // 1. 单成语横向胶囊：中心对齐「初识巩固 (1/7)」中心
+      var hPills = [
         document.getElementById("cardSentimentBackBox"),
         document.getElementById("cardSentimentFrontBadge")
       ];
-      for (var i = 0; i < pills.length; i++) {
-        var pill = pills[i];
+      for (var i = 0; i < hPills.length; i++) {
+        var pill = hPills[i];
         if (!pill || pill.classList.contains("hidden")) continue;
         var parent = pill.parentElement;
         if (!parent) continue;
@@ -11375,6 +11499,25 @@
         if (desiredLeft > maxLeft) desiredLeft = maxLeft;
         pill.style.right = "auto";
         pill.style.left = Math.round(desiredLeft * 10) / 10 + "px";
+      }
+
+      // 2. 双词平铺竖直胶囊：精准落在右上 (1/7) 正下方的竖直空档列（与熟悉度框右内沿对齐）
+      var vPills = [
+        document.getElementById("cardSentimentBackVertBox"),
+        document.getElementById("cardSentimentFrontVertBadge")
+      ];
+      for (var k = 0; k < vPills.length; k++) {
+        var vp = vPills[k];
+        if (!vp || vp.classList.contains("hidden")) continue;
+        var vParent = vp.parentElement;
+        if (!vParent) continue;
+        var vpRect = vParent.getBoundingClientRect();
+        var vW = vp.offsetWidth || 26;
+        // Align right edge with stageEl.right (which is directly under `(1/7)`!), clamped to famRect.right
+        var targetRightX = famRect.right - 5;
+        var vLeft = targetRightX - vpRect.left - vW;
+        vp.style.right = "auto";
+        vp.style.left = Math.round(vLeft * 10) / 10 + "px";
       }
     }
 
@@ -11398,9 +11541,9 @@
         var target = b.getAttribute("data-nav");
         var active = (target === viewName) || (viewName === "session" && target === "home");
         if (active) {
-          b.className = "nav-tab btn-tap flex-1 py-2 rounded-full text-center text-[13px] font-bold bg-slate-900 text-white";
+          b.className = "nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-bold bg-slate-900 text-white";
         } else {
-          b.className = "nav-tab btn-tap flex-1 py-2 rounded-full text-center text-[13px] font-semibold text-slate-600 hover:text-slate-900";
+          b.className = "nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900";
         }
       }
       if (viewName === "library") renderLibraryList();
@@ -11625,39 +11768,40 @@
       updateSessionCounterText();
       document.getElementById("cardCategoryBadge").textContent = catLabel(item.cat);
       document.getElementById("cardTagBadge").textContent = item.tag || "高频易错";
-      var wStr = String(item.word || "");
-      var wLen = wStr.length;
-      var isCompactWord = (wLen <= 5);
-      var frontTitleCls = wLen > 10
-        ? "text-xl sm:text-2xl leading-snug font-extrabold tracking-tight text-slate-900"
-        : (wLen > 5
-          ? "text-2xl sm:text-3xl leading-snug font-extrabold tracking-tight text-slate-900"
-          : "text-[32px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900");
-      var backTitleCls = wLen > 10
-        ? "text-lg sm:text-2xl leading-snug font-extrabold tracking-tight text-slate-900"
-        : (wLen > 5
-          ? "text-[22px] sm:text-3xl leading-snug font-extrabold tracking-tight text-slate-900"
-          : "text-[30px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900");
-      var wFrontEl = document.getElementById("cardWordTitleFront");
-      if (wFrontEl) { wFrontEl.textContent = wStr; wFrontEl.className = frontTitleCls; }
+      var wStr = String(item.word || "").trim();
+      var fMeta = renderHeroWordFlat(document.getElementById("cardWordTitleFront"), wStr, true);
+      var basePy = String(item.pinyin || "");
+      var fullSubPy = fMeta.parenHint ? (basePy ? basePy + " · " + fMeta.parenHint : fMeta.parenHint) : basePy;
       var pyFrontEl = document.getElementById("cardPinyinFront");
-      if (pyFrontEl) { pyFrontEl.textContent = item.pinyin || ""; }
-      var wBackEl = document.getElementById("cardWordTitle");
-      wBackEl.textContent = wStr;
-      wBackEl.className = backTitleCls;
-      document.getElementById("cardPinyin").textContent = item.pinyin || "";
+      if (pyFrontEl) { pyFrontEl.textContent = fullSubPy; }
+      var bMeta = renderHeroWordFlat(document.getElementById("cardWordTitle"), wStr, false);
+      document.getElementById("cardPinyin").textContent = fullSubPy;
+      var useVert = bMeta.useVertPill;
 
-      // 无论长短词条，背面 4 处空隙始终严格相等（标准词条同为 10px，超长辨析词条同为 7px）
+      // 竖直胶囊完全不占用纵向高度！所有卡片均拥有充裕纵向空间，四处间距严格相等（9px / 7.5px / 6px）
       var totalTxtLen = String(item.trap || "").length + String(item.meaning || "").length + String(item.usage || "").length;
-      var denseBack = (totalTxtLen > 125 || !isCompactWord);
-      var stackCls = denseBack ? "equal-gap-stack-tight" : "equal-gap-stack";
+      var tier = totalTxtLen > 134 ? 2 : (totalTxtLen > 88 ? 1 : 0);
+      var stackCls = tier === 2 ? "equal-gap-stack-ultra" : (tier === 1 ? "equal-gap-stack-tight" : "equal-gap-stack");
+      var bTopZone = document.getElementById("backTopWordZone");
       var bStack = document.getElementById("cardBackBottomStack");
       var bScroll = document.getElementById("cardBackScrollArea");
       var bRate = document.getElementById("cardRatingBar");
-      if (bStack && bScroll && bRate) {
-        bStack.className = stackCls + " shrink-0";
-        bScroll.className = stackCls + " overflow-y-auto hide-scroll";
-        bRate.className = (sessionRevealed ? "" : "hidden ") + stackCls;
+      var bActRow = document.getElementById("cardBottomActionRow");
+      if (bTopZone && bStack && bScroll && bRate && bActRow) {
+        var topPad = tier >= 1 ? "pt-2.5 pb-2" : "pt-3 pb-2.5";
+        bTopZone.className = "word-zone-rel shrink-0 flex flex-col items-center justify-center text-center " + topPad;
+        bStack.className = stackCls + " flex-1 min-h-0";
+        bScroll.className = stackCls + " flex-1 min-h-0 overflow-y-auto hide-scroll";
+        bRate.className = (sessionRevealed ? "" : "hidden ") + stackCls + " shrink-0";
+        bActRow.className = "flex items-center " + (tier === 2 ? "gap-[6px]" : (tier === 1 ? "gap-[7.5px]" : "gap-[9px]"));
+        var cardPad = tier === 2 ? "back-exp-card px-3.5 py-1" : (tier === 1 ? "back-exp-card px-3.5 py-1.5" : "back-exp-card px-3.5 py-2");
+        document.getElementById("backBoxTrap").className = cardPad + " rounded-2xl bg-rose-50/90 border border-rose-200/70";
+        document.getElementById("backBoxMeaning").className = cardPad + " rounded-2xl bg-emerald-50/90 border border-emerald-200/70";
+        document.getElementById("backBoxUsage").className = cardPad + " rounded-2xl bg-slate-50/95 border border-slate-200/80";
+        var txtCls = tier === 2 ? "text-[11.5px] sm:text-sm leading-[1.32]" : (tier === 1 ? "text-[12.5px] sm:text-sm leading-[1.36]" : "text-[13px] sm:text-sm leading-[1.42]");
+        document.getElementById("cardTrapText").className = txtCls + " text-rose-950";
+        document.getElementById("cardMeaningText").className = txtCls + " text-slate-900";
+        document.getElementById("cardUsageText").className = txtCls + " text-slate-700";
       }
 
       renderFamiliarityBars(getWordStage(item.id));
@@ -11666,34 +11810,28 @@
       var sInfo = getWordSentimentInfo(item);
       var sVis = getCuteSentimentVisual(sInfo.sentiment);
       var shortPillLabel = sVis.icon + " " + sVis.shortText;
-      var frontSentEl = document.getElementById("cardSentimentFrontBadge");
-      var frontFallbackRow = document.getElementById("frontSentimentFallbackRow");
-      var frontFallbackBadge = document.getElementById("cardSentimentFrontFallbackBadge");
-      var toggleSentBtn = document.getElementById("btnToggleFrontSentiment");
+      var vertHtml = buildVerticalPillInner(sVis);
 
+      var frontSentEl = document.getElementById("cardSentimentFrontBadge");
+      var frontVertEl = document.getElementById("cardSentimentFrontVertBadge");
+      var toggleSentBtn = document.getElementById("btnToggleFrontSentiment");
       frontSentEl.textContent = shortPillLabel;
-      frontSentEl.className = (state.showFrontSentiment && isCompactWord ? "" : "hidden ") +
-        sVis.cls + " sentiment-intersection-pos";
-      if (frontFallbackBadge && frontFallbackRow) {
-        frontFallbackBadge.textContent = shortPillLabel;
-        frontFallbackBadge.className = sVis.cls;
-        if (state.showFrontSentiment && !isCompactWord) frontFallbackRow.classList.remove("hidden");
-        else frontFallbackRow.classList.add("hidden");
+      frontSentEl.className = (state.showFrontSentiment && !useVert ? "" : "hidden ") + "sentiment-cute-pill " + sVis.cls + " sentiment-intersection-pos";
+      if (frontVertEl) {
+        frontVertEl.innerHTML = vertHtml;
+        frontVertEl.className = (state.showFrontSentiment && useVert ? "" : "hidden ") + "sentiment-vertical-pill " + sVis.cls;
       }
       toggleSentBtn.textContent = state.showFrontSentiment ? "👁️ 已显褒贬" : "🙈 自测褒贬";
 
       var backSentBox = document.getElementById("cardSentimentBackBox");
-      var backLongRow = document.getElementById("backSentimentLongWordRow");
-      var backFallbackBox = document.getElementById("cardSentimentBackFallbackBox");
-      backSentBox.className = (isCompactWord ? "" : "hidden ") + sVis.cls + " sentiment-intersection-pos";
+      var backVertBox = document.getElementById("cardSentimentBackVertBox");
+      backSentBox.className = (!useVert ? "" : "hidden ") + "sentiment-cute-pill " + sVis.cls + " sentiment-intersection-pos";
       var backIconEl = document.getElementById("cardSentimentBackIcon");
       if (backIconEl) backIconEl.textContent = sVis.icon;
       document.getElementById("cardSentimentBackText").textContent = sVis.shortText;
-      if (backFallbackBox && backLongRow) {
-        backFallbackBox.textContent = shortPillLabel;
-        backFallbackBox.className = sVis.cls;
-        if (!isCompactWord) backLongRow.classList.remove("hidden");
-        else backLongRow.classList.add("hidden");
+      if (backVertBox) {
+        backVertBox.innerHTML = vertHtml;
+        backVertBox.className = (useVert ? "" : "hidden ") + "sentiment-vertical-pill " + sVis.cls;
       }
 
       var subNoteEl = document.getElementById("cardSentimentSubNote");
@@ -11793,21 +11931,21 @@
         regretBtn.classList.remove("hidden");
         nextBtn.innerHTML = '下一词 →<span class="hidden sm:inline">（空格键）</span>';
         if (willRepeatInRound) {
-          banner.className = "text-[11px] text-center font-semibold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200/70 truncate";
+          banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200/70 truncate";
           banner.textContent = "✓ 本次答对 · 再复核 1 次过关（想错点左下纠偏）";
         } else {
-          banner.className = "text-[11px] text-center font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 truncate";
+          banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 truncate";
           banner.textContent = "✓ 已判「认识」· 核对无误点下一词，想错点左下纠偏";
         }
       } else if (choice === "vague") {
         regretBtn.classList.remove("hidden");
         nextBtn.innerHTML = '记住了，下一词 →<span class="hidden sm:inline">（空格键）</span>';
-        banner.className = "text-[11px] text-center font-semibold px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 truncate";
+        banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 truncate";
         banner.textContent = "已记「模糊」· 本组内将再次抽查，想反可点左下纠偏";
       } else {
         regretBtn.classList.add("hidden");
         nextBtn.innerHTML = '记住了，下一词 →<span class="hidden sm:inline">（空格键）</span>';
-        banner.className = "text-[11px] text-center font-semibold px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70 truncate";
+        banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70 truncate";
         banner.textContent = "已记「不认识」· 本组内将循环重现并排入首轮复习";
       }
       requestAnimationFrame(syncPillToStageTextCenter);
@@ -14021,7 +14159,7 @@
     });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=25", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
