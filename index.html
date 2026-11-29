@@ -22,8 +22,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=20" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20" />
+  <link rel="manifest" href="./manifest.json?v=21" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=21" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -48,10 +48,37 @@
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: calc(148px + env(safe-area-inset-bottom, 16px));
+      padding-bottom: calc(104px + env(safe-area-inset-bottom, 12px));
     }
     .bottom-float-nav {
-      bottom: calc(24px + env(safe-area-inset-bottom, 12px));
+      bottom: max(10px, calc(env(safe-area-inset-bottom, 10px) - 16px));
+    }
+    /* 背词一屏锁定模式：点进来正面与翻面看解析保持同一视口外框，零上下滑动、不挡底栏 */
+    html.in-session-lock:not(.search-open),
+    body.in-session-lock:not(.search-open) {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      padding-bottom: 0 !important;
+      overscroll-behavior: none;
+    }
+    body.in-session-lock:not(.search-open) > #appMainShell {
+      height: calc(100vh - 60px - max(10px, calc(env(safe-area-inset-bottom, 10px) - 16px)));
+      height: calc(100dvh - 60px - max(10px, calc(env(safe-area-inset-bottom, 10px) - 16px)));
+      display: flex;
+      flex-direction: column;
+    }
+    body.in-session-lock:not(.search-open) #view-session {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    body.in-session-lock:not(.search-open) #sessionCardBox {
+      flex: 1 1 0%;
+      min-height: 0;
+      max-height: 640px;
     }
     .glass-card {
       background: rgba(255, 255, 255, 0.82);
@@ -208,11 +235,11 @@
       gap: 6px;
     }
 
-    /* 底部提示条（#appToast）：精准锚定在卡片底边与底部导航栏顶边正中间的空白带，单行/双行文字全部严格水平居中 */
+    /* 底部提示条（#appToast）：悬浮于下移后的底部导航栏正上方空白处，单行/双行文字全部严格水平居中 */
     #appToast {
-      bottom: calc(107px + env(safe-area-inset-bottom, 12px)) !important;
+      bottom: calc(58px + max(10px, calc(env(safe-area-inset-bottom, 10px) - 16px))) !important;
       left: 50% !important;
-      transform: translate(-50%, 50%) !important;
+      transform: translateX(-50%) !important;
       width: max-content;
       max-width: min(308px, calc(100vw - 2.5rem));
       justify-content: center !important;
@@ -470,10 +497,10 @@
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 
   <!-- Top Container -->
-  <div class="max-w-3xl mx-auto px-4 pt-5 sm:pt-7">
+  <div id="appMainShell" class="max-w-3xl mx-auto px-4 pt-3 sm:pt-6">
 
     <!-- Header -->
-    <header class="flex items-center justify-between gap-2.5 mb-5">
+    <header class="flex items-center justify-between gap-2.5 mb-2.5 sm:mb-4 shrink-0">
       <div class="min-w-0">
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Hello, 同学</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">只刷高频核心词 · 秒查全词典 · 艾宾浩斯排期</p>
@@ -499,14 +526,14 @@
     </header>
 
     <!-- Global Search Bar -->
-    <div class="relative mb-5">
+    <div class="relative mb-2.5 sm:mb-4 shrink-0">
       <input
         id="globalSearchInput"
         type="search"
         placeholder="全词库搜索成语、拼音首字母、异序词或考点（如：络绎不绝、盲从盲信、lybj、贬义）..."
-        class="w-full glass-card px-4 py-3 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        class="w-full glass-card px-4 py-2.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
       />
-      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="M21 21l-4.35-4.35"></path>
       </svg>
@@ -743,40 +770,38 @@
     </main>
 
     <!-- ACTIVE STUDY / REVIEW FLASHCARD SESSION -->
-    <section id="view-session" class="hidden space-y-4 anim-in">
-      <div class="session-top-bar">
-        <button id="btnExitSession" type="button" class="session-top-left btn-tap glass-card px-3 py-2 text-xs font-semibold text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
+    <section id="view-session" class="hidden gap-2.5 anim-in">
+      <div class="session-top-bar shrink-0">
+        <button id="btnExitSession" type="button" class="session-top-left btn-tap glass-card px-3 py-1.5 text-xs font-semibold text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
           <span>← 返回</span>
         </button>
         <div id="sessionProgressText" class="session-top-center text-sm font-extrabold text-slate-700 tabular-nums whitespace-nowrap">0 / 20</div>
         <div class="session-top-right shrink-0">
-          <button id="btnSessionFav" type="button" class="btn-tap glass-card px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-600 whitespace-nowrap" title="加入或取消重点收藏">
+          <button id="btnSessionFav" type="button" class="btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap" title="加入或取消重点收藏">
             ☆ 收藏
           </button>
-          <button id="btnSessionDismiss" type="button" class="btn-tap px-3 py-2 rounded-full bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 whitespace-nowrap" title="快捷键 X：太简单，永久剔除">
+          <button id="btnSessionDismiss" type="button" class="btn-tap px-3 py-1.5 rounded-full bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 whitespace-nowrap" title="快捷键 X：太简单，永久剔除">
             ⚡ 剔除
           </button>
         </div>
       </div>
 
-      <!-- Flashcard Box -->
-      <div class="glass-card p-6 sm:p-8 min-h-[360px] flex flex-col justify-between">
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="cardCategoryBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700">望文生义</span>
-              <span id="cardSentimentFrontBadge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-lg border">中性</span>
+      <!-- Flashcard Box (一屏自适应固定外框：正反面等高不跳动、无需上下滑动) -->
+      <div id="sessionCardBox" class="glass-card p-3.5 sm:p-6 flex flex-col justify-between overflow-hidden">
+        <div class="flex-1 min-h-0 flex flex-col">
+          <!-- Row 1: 单行紧凑分类与考点标签 -->
+          <div class="flex items-center justify-between gap-1.5 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="cardCategoryBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 shrink-0 whitespace-nowrap">望文生义</span>
+              <span id="cardTagBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 truncate">高频考点</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnToggleFrontSentiment" type="button" class="btn-tap text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200" title="切换是否在翻开解析前直接显示褒贬色彩">
-                🙈 翻面前自测褒贬
-              </button>
-              <span id="cardTagBadge" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">高频考点</span>
-            </div>
+            <button id="btnToggleFrontSentiment" type="button" class="btn-tap text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 whitespace-nowrap" title="切换是否在翻开解析前直接显示褒贬色彩">
+              🙈 <span class="hidden sm:inline">翻面前</span>自测褒贬
+            </button>
           </div>
 
-          <!-- 「不背单词」同款 7 格熟悉度阶梯进度条 -->
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100/75 border border-slate-200/60 mb-3">
+          <!-- Row 2: 7 格熟悉度阶梯进度条 -->
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-100/75 border border-slate-200/60 mt-2 shrink-0">
             <div class="flex items-center gap-2">
               <span class="text-[11px] font-semibold text-slate-500">熟悉度</span>
               <div id="cardFamiliarityBars" class="flex items-center gap-1" aria-label="记忆熟悉度阶梯"></div>
@@ -784,73 +809,78 @@
             <span id="cardFamiliarityStageText" class="text-[11px] font-bold text-slate-600">新词初见</span>
           </div>
 
-          <div class="text-center my-6">
-            <div id="cardWordTitle" class="text-3xl sm:text-4xl font-extrabold tracking-wide text-slate-900">不刊之论</div>
-            <div id="cardPinyin" class="text-sm text-slate-500 mt-2 font-mono">bù kān zhī lùn</div>
+          <!-- Row 3: 成语主标题 + 拼音 + 精致褒贬胶囊（正反面位置恒定） -->
+          <div class="text-center mt-2.5 mb-2 shrink-0">
+            <div id="cardWordTitle" class="text-[28px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">不刊之论</div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1 min-h-[22px]">
+              <span id="cardPinyin" class="text-xs sm:text-sm text-slate-500 font-mono">bù kān zhī lùn</span>
+              <span id="cardSentimentFrontBadge" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border">中性</span>
+              <span id="cardSentimentBackBox" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold">
+                <span>⚖️</span><span id="cardSentimentBackText">褒义</span>
+              </span>
+            </div>
           </div>
 
-          <!-- Front Prompt: Context Sentence + Direct 3-Button Grading (认识 / 模糊 / 不认识, 零天数干扰) -->
-          <div id="cardFrontPrompt" class="mt-6 space-y-5">
-            <div id="cardFrontContextBox" class="p-4 sm:p-5 rounded-2xl bg-slate-100/80 border border-slate-200/70 text-center space-y-1.5">
+          <!-- Front Prompt: 居中语境提示 + 底部三键直觉自评 -->
+          <div id="cardFrontPrompt" class="flex-1 min-h-0 flex flex-col justify-between pt-1 pb-0.5">
+            <div id="cardFrontContextBox" class="my-auto p-3.5 sm:p-5 rounded-2xl bg-slate-100/80 border border-slate-200/70 text-center space-y-1">
               <p id="cardFrontContextText" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">先在脑中回想词义、褒贬色彩与常见搭配对象，凭第一反应选择熟悉度：</p>
               <p class="text-[11px] text-slate-400">艾宾浩斯引擎将在后台自动计算最佳抗遗忘时间点，无需人工判断天数</p>
             </div>
 
-            <div id="cardThreeChoiceBar" class="grid grid-cols-3 gap-2.5 sm:gap-3.5 pt-1">
-              <button data-ebchoice="know" type="button" class="btn-tap py-3.5 px-3 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm text-center">
-                <div class="text-sm sm:text-base font-extrabold">认识</div>
-                <div class="text-[11px] opacity-85 mt-0.5">秒懂词义与褒贬</div>
-              </button>
-              <button data-ebchoice="vague" type="button" class="btn-tap py-3.5 px-3 rounded-2xl bg-amber-500 text-white hover:bg-amber-600 shadow-sm text-center">
-                <div class="text-sm sm:text-base font-extrabold">模糊</div>
-                <div class="text-[11px] opacity-85 mt-0.5">有点印象拿不准</div>
-              </button>
-              <button data-ebchoice="unknown" type="button" class="btn-tap py-3.5 px-3 rounded-2xl bg-rose-500 text-white hover:bg-rose-600 shadow-sm text-center">
-                <div class="text-sm sm:text-base font-extrabold">不认识</div>
-                <div class="text-[11px] opacity-85 mt-0.5">没见过或想错了</div>
-              </button>
-            </div>
+            <div class="space-y-2.5 shrink-0 pt-2">
+              <div id="cardThreeChoiceBar" class="grid grid-cols-3 gap-2 sm:gap-3">
+                <button data-ebchoice="know" type="button" class="btn-tap py-3 px-1 sm:px-3 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm text-center">
+                  <div class="text-sm sm:text-base font-extrabold">认识</div>
+                  <div class="text-[11px] opacity-90 mt-0.5 whitespace-nowrap">秒懂词义与褒贬</div>
+                </button>
+                <button data-ebchoice="vague" type="button" class="btn-tap py-3 px-1 sm:px-3 rounded-2xl bg-amber-500 text-white hover:bg-amber-600 shadow-sm text-center">
+                  <div class="text-sm sm:text-base font-extrabold">模糊</div>
+                  <div class="text-[11px] opacity-90 mt-0.5 whitespace-nowrap">有点印象拿不准</div>
+                </button>
+                <button data-ebchoice="unknown" type="button" class="btn-tap py-3 px-1 sm:px-3 rounded-2xl bg-rose-500 text-white hover:bg-rose-600 shadow-sm text-center">
+                  <div class="text-sm sm:text-base font-extrabold">不认识</div>
+                  <div class="text-[11px] opacity-90 mt-0.5 whitespace-nowrap">没见过或想错了</div>
+                </button>
+              </div>
 
-            <div class="text-center">
-              <button id="btnRevealAnswer" type="button" class="btn-tap text-xs text-slate-400 hover:text-slate-600 underline underline-offset-4">
-                直接看防坑解析（按不认识计入本轮巩固）
-              </button>
+              <div class="text-center">
+                <button id="btnRevealAnswer" type="button" class="btn-tap text-xs text-slate-400 hover:text-slate-600 underline underline-offset-4">
+                  直接看防坑解析（按不认识计入本轮巩固）
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Back Content after choice -->
-          <div id="cardBackDetail" class="hidden space-y-3.5 mt-4 anim-in">
-            <div id="cardSentimentBackBox" class="px-4 py-3 rounded-2xl border flex items-center justify-between gap-2">
-              <span class="text-xs font-bold opacity-85">⚖️ 感情色彩判定</span>
-              <span id="cardSentimentBackText" class="text-sm font-extrabold">褒义</span>
+          <!-- Back Content after choice (紧凑三框解析，自适应一屏居中) -->
+          <div id="cardBackDetail" class="hidden flex-1 min-h-0 overflow-y-auto hide-scroll flex flex-col justify-center gap-2 anim-in">
+            <div class="px-3 py-2 rounded-xl bg-rose-50/90 border border-rose-200/70">
+              <div class="text-[11px] font-bold text-rose-700 mb-0.5">❌ 常见望文生义 / 误用陷阱</div>
+              <div id="cardTrapText" class="text-xs sm:text-sm text-rose-950 leading-snug"></div>
             </div>
-            <div class="p-4 rounded-2xl bg-rose-50/90 border border-rose-200/70">
-              <div class="text-xs font-bold text-rose-700 mb-1">❌ 常见望文生义 / 误用陷阱</div>
-              <div id="cardTrapText" class="text-sm text-rose-950 leading-relaxed"></div>
+            <div class="px-3 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200/70">
+              <div class="text-[11px] font-bold text-emerald-800 mb-0.5">✅ 公考权威本义与辨析边界</div>
+              <div id="cardMeaningText" class="text-xs sm:text-sm text-slate-900 leading-snug"></div>
             </div>
-            <div class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200/70">
-              <div class="text-xs font-bold text-emerald-800 mb-1">✅ 公考权威本义与辨析边界</div>
-              <div id="cardMeaningText" class="text-sm text-slate-900 leading-relaxed"></div>
-            </div>
-            <div class="p-4 rounded-2xl bg-slate-50/95 border border-slate-200/80">
-              <div class="text-xs font-bold text-slate-600 mb-1">📌 考场语境与搭配提示</div>
-              <div id="cardUsageText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
-              <div class="mt-2 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-400">
-                <span id="cardMemoryMeta">艾宾浩斯自动排期中</span>
-                <a id="cardSourceLink" href="http://www.fjsgwy.org/2026/0916/70485.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">查看考源出处 ↗</a>
+            <div class="px-3 py-2 rounded-xl bg-slate-50/95 border border-slate-200/80">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <span class="text-[11px] font-bold text-slate-600">📌 考场语境与搭配提示</span>
+                <a id="cardSourceLink" href="http://www.fjsgwy.org/2026/0916/70485.html" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 hover:underline shrink-0">查看考源出处 ↗</a>
               </div>
+              <div id="cardUsageText" class="text-xs sm:text-sm text-slate-700 leading-snug"></div>
+              <span id="cardMemoryMeta" class="hidden">艾宾浩斯自动排期中</span>
             </div>
           </div>
         </div>
 
-        <!-- Post-Choice Action Bar (对标「不背单词」：选认识后支持「记错了」纠偏；选模糊/不认识后提示本轮重现并进入下一词) -->
-        <div id="cardRatingBar" class="hidden pt-5 mt-5 border-t border-slate-200/70 space-y-2.5">
-          <div id="cardLoopFeedbackBanner" class="text-xs text-center font-medium px-3 py-2 rounded-xl bg-slate-100 text-slate-600"></div>
-          <div class="flex items-center gap-2.5">
-            <button id="btnRegretWrong" type="button" class="hidden btn-tap py-3 px-3.5 sm:px-4 rounded-2xl bg-rose-100 text-rose-800 hover:bg-rose-200 text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap" title="快捷键 R：改判为不认识并重置熟悉度">
+        <!-- Post-Choice Action Bar (固定在卡片内底部，单行提示 + 左右双键) -->
+        <div id="cardRatingBar" class="hidden shrink-0 pt-2 mt-1.5 border-t border-slate-200/70 space-y-1.5">
+          <div id="cardLoopFeedbackBanner" class="text-[11px] text-center font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 truncate"></div>
+          <div class="flex items-center gap-2">
+            <button id="btnRegretWrong" type="button" class="hidden btn-tap py-2.5 px-3 sm:px-4 rounded-xl bg-rose-100 text-rose-800 hover:bg-rose-200 text-xs sm:text-sm font-bold shrink-0 whitespace-nowrap" title="快捷键 R：改判为不认识并重置熟悉度">
               记错了 · 改判不认识
             </button>
-            <button id="btnNextCardAfterRate" type="button" class="btn-tap flex-1 py-3 px-3 sm:px-5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 text-xs sm:text-sm font-extrabold shadow-sm whitespace-nowrap">
+            <button id="btnNextCardAfterRate" type="button" class="btn-tap flex-1 py-2.5 px-3 sm:px-5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs sm:text-sm font-extrabold shadow-sm whitespace-nowrap">
               下一词 →（空格键）
             </button>
           </div>
@@ -1315,17 +1345,17 @@
   </div>
 
   <!-- Bottom Liquid Glass Floating Navigation -->
-  <nav class="fixed bottom-float-nav left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md glass-pill rounded-full p-1.5 flex items-center justify-between">
-    <button data-nav="home" type="button" class="nav-tab btn-tap flex-1 py-2.5 rounded-full text-center text-xs font-bold bg-slate-900 text-white">
+  <nav class="fixed bottom-float-nav left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md glass-pill rounded-full p-1 flex items-center justify-between">
+    <button data-nav="home" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-xs font-bold bg-slate-900 text-white">
       学习
     </button>
-    <button data-nav="test" type="button" class="nav-tab btn-tap flex-1 py-2.5 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="test" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900">
       测试
     </button>
-    <button data-nav="library" type="button" class="nav-tab btn-tap flex-1 py-2.5 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="library" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900">
       筛词库
     </button>
-    <button data-nav="sync" type="button" class="nav-tab btn-tap flex-1 py-2.5 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="sync" type="button" class="nav-tab btn-tap flex-1 py-2 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900">
       桌面与同步
     </button>
   </nav>
@@ -11169,6 +11199,10 @@
 
     function switchView(viewName) {
       currentView = viewName;
+      var isSess = (viewName === "session");
+      document.documentElement.classList.toggle("in-session-lock", isSess);
+      document.body.classList.toggle("in-session-lock", isSess);
+      if (isSess) window.scrollTo(0, 0);
       var views = ["home", "session", "test", "library", "sync"];
       for (var i = 0; i < views.length; i++) {
         var sec = document.getElementById("view-" + views[i]);
@@ -11183,9 +11217,9 @@
         var target = b.getAttribute("data-nav");
         var active = (target === viewName) || (viewName === "session" && target === "home");
         if (active) {
-          b.className = "nav-tab btn-tap flex-1 py-2.5 rounded-full text-center text-xs font-bold bg-slate-900 text-white";
+          b.className = "nav-tab btn-tap flex-1 py-2 rounded-full text-center text-xs font-bold bg-slate-900 text-white";
         } else {
-          b.className = "nav-tab btn-tap flex-1 py-2.5 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900";
+          b.className = "nav-tab btn-tap flex-1 py-2 rounded-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900";
         }
       }
       if (viewName === "library") renderLibraryList();
@@ -11410,7 +11444,14 @@
       updateSessionCounterText();
       document.getElementById("cardCategoryBadge").textContent = catLabel(item.cat);
       document.getElementById("cardTagBadge").textContent = item.tag || "高频易错";
-      document.getElementById("cardWordTitle").textContent = item.word;
+      var wTitleEl = document.getElementById("cardWordTitle");
+      wTitleEl.textContent = item.word;
+      var wLen = String(item.word || "").length;
+      wTitleEl.className = wLen > 10
+        ? "text-lg sm:text-2xl leading-snug font-extrabold tracking-tight text-slate-900"
+        : (wLen > 5
+          ? "text-[22px] sm:text-3xl leading-snug font-extrabold tracking-tight text-slate-900"
+          : "text-[28px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900");
       document.getElementById("cardPinyin").textContent = item.pinyin || "";
 
       renderFamiliarityBars(getWordStage(item.id));
@@ -11419,13 +11460,15 @@
       var sInfo = getWordSentimentInfo(item);
       var frontSentEl = document.getElementById("cardSentimentFrontBadge");
       var toggleSentBtn = document.getElementById("btnToggleFrontSentiment");
-      frontSentEl.textContent = "感情色彩：" + sInfo.note;
+      frontSentEl.textContent = "⚖️ " + sInfo.note;
       frontSentEl.className = (state.showFrontSentiment ? "" : "hidden ") +
-        "text-xs font-extrabold px-2.5 py-1 rounded-lg border " + getSentimentBadgeClasses(sInfo.sentiment);
-      toggleSentBtn.textContent = state.showFrontSentiment ? "👁️ 正面已显褒贬" : "🙈 翻面前自测褒贬";
+        "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border " + getSentimentBadgeClasses(sInfo.sentiment);
+      toggleSentBtn.innerHTML = state.showFrontSentiment
+        ? '👁️ <span class="hidden sm:inline">正面</span>已显褒贬'
+        : '🙈 <span class="hidden sm:inline">翻面前</span>自测褒贬';
 
       var backSentBox = document.getElementById("cardSentimentBackBox");
-      backSentBox.className = "px-4 py-3 rounded-2xl border flex items-center justify-between gap-2 " + getSentimentBadgeClasses(sInfo.sentiment);
+      backSentBox.className = "hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold " + getSentimentBadgeClasses(sInfo.sentiment);
       document.getElementById("cardSentimentBackText").textContent = sInfo.note;
 
       document.getElementById("cardTrapText").textContent = item.trap;
@@ -11444,8 +11487,8 @@
       var favBtn = document.getElementById("btnSessionFav");
       favBtn.textContent = isFav ? "★ 已收藏" : "☆ 收藏";
       favBtn.className = isFav
-        ? "btn-tap glass-card px-2.5 sm:px-3 py-2 text-xs font-bold text-amber-600 whitespace-nowrap"
-        : "btn-tap glass-card px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-600 whitespace-nowrap";
+        ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+        : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap";
 
       document.getElementById("cardFrontPrompt").classList.remove("hidden");
       document.getElementById("cardBackDetail").classList.add("hidden");
@@ -11509,26 +11552,30 @@
         regretBtn.classList.remove("hidden");
         nextBtn.innerHTML = '下一词 →<span class="hidden sm:inline">（空格键）</span>';
         if (willRepeatInRound) {
-          banner.className = "text-xs text-center font-medium px-3 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200/70";
-          banner.textContent = "✓ 本次巩固答对！稍后再复核 1 次即可彻底通过本组（若刚才想错了点左下角「记错了」）";
+          banner.className = "text-[11px] text-center font-medium px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200/70 truncate";
+          banner.textContent = "✓ 本次巩固答对 · 稍后再复核 1 次过关（想错了点左下纠偏）";
         } else {
-          banner.className = "text-xs text-center font-medium px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70";
-          banner.textContent = "✓ 已判为「认识」· 核对下方陷阱无误请点下一词，若发现望文生义可点「记错了」纠偏";
+          banner.className = "text-[11px] text-center font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 truncate";
+          banner.textContent = "✓ 已判「认识」· 核对无误点下一词（若望文生义点左下纠偏）";
         }
       } else if (choice === "vague") {
         regretBtn.classList.remove("hidden");
         nextBtn.innerHTML = '记住了，下一词 →<span class="hidden sm:inline">（空格键）</span>';
-        banner.className = "text-xs text-center font-medium px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70";
-        banner.textContent = "已记为「模糊」· 稍后将在本组内抽查巩固；若发现其实想反了可点左下「记错了」";
+        banner.className = "text-[11px] text-center font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/70 truncate";
+        banner.textContent = "已记「模糊」· 本组内将再次抽查（若想反了可点左下纠偏）";
       } else {
         regretBtn.classList.add("hidden");
-        nextBtn.textContent = "记住了，下一词 →（空格键）";
-        banner.className = "text-xs text-center font-medium px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70";
-        banner.textContent = "已记为「不认识」· 稍后将在本组内循环重现直至答出「认识」，并排入首轮抗遗忘节点";
+        nextBtn.innerHTML = '记住了，下一词 →<span class="hidden sm:inline">（空格键）</span>';
+        banner.className = "text-[11px] text-center font-medium px-2.5 py-1 rounded-lg bg-rose-50 text-rose-900 border border-rose-200/70 truncate";
+        banner.textContent = "已记「不认识」· 本组内将循环重现巩固，并排入首轮抗遗忘节点";
       }
 
+      document.getElementById("cardSentimentFrontBadge").classList.add("hidden");
+      document.getElementById("cardSentimentBackBox").classList.remove("hidden");
       document.getElementById("cardFrontPrompt").classList.add("hidden");
-      document.getElementById("cardBackDetail").classList.remove("hidden");
+      var backEl = document.getElementById("cardBackDetail");
+      backEl.classList.remove("hidden");
+      backEl.scrollTop = 0;
       document.getElementById("cardRatingBar").classList.remove("hidden");
       renderHomeStats();
     }
@@ -12245,6 +12292,8 @@
       var kw = q.trim().toLowerCase();
       var panel = document.getElementById("searchResultsPanel");
       var clearBtn = document.getElementById("btnClearSearch");
+      document.documentElement.classList.toggle("search-open", !!kw);
+      document.body.classList.toggle("search-open", !!kw);
       if (!kw) {
         panel.classList.add("hidden");
         clearBtn.classList.add("hidden");
@@ -12395,11 +12444,12 @@
         var curItem = sessionQueue[sessionIndex];
         var sInfo = getWordSentimentInfo(curItem);
         var frontSentEl = document.getElementById("cardSentimentFrontBadge");
-        frontSentEl.textContent = "感情色彩：" + sInfo.note;
-        frontSentEl.className = (state.showFrontSentiment ? "" : "hidden ") +
-          "text-xs font-extrabold px-2.5 py-1 rounded-lg border " + getSentimentBadgeClasses(sInfo.sentiment);
-        document.getElementById("btnToggleFrontSentiment").textContent =
-          state.showFrontSentiment ? "👁️ 正面已显褒贬" : "🙈 翻面前自测褒贬";
+        frontSentEl.textContent = "⚖️ " + sInfo.note;
+        frontSentEl.className = (!sessionRevealed && state.showFrontSentiment ? "" : "hidden ") +
+          "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border " + getSentimentBadgeClasses(sInfo.sentiment);
+        document.getElementById("btnToggleFrontSentiment").innerHTML = state.showFrontSentiment
+          ? '👁️ <span class="hidden sm:inline">正面</span>已显褒贬'
+          : '🙈 <span class="hidden sm:inline">翻面前</span>自测褒贬';
       }
     });
 
@@ -12415,6 +12465,8 @@
       saveState();
       renderCurrentCard();
       if (sessionRevealed) {
+        document.getElementById("cardSentimentFrontBadge").classList.add("hidden");
+        document.getElementById("cardSentimentBackBox").classList.remove("hidden");
         document.getElementById("cardFrontPrompt").classList.add("hidden");
         document.getElementById("cardBackDetail").classList.remove("hidden");
         document.getElementById("cardRatingBar").classList.remove("hidden");
@@ -12468,6 +12520,8 @@
 
     document.getElementById("btnCloseSearchPanel").addEventListener("click", function () {
       document.getElementById("searchResultsPanel").classList.add("hidden");
+      document.documentElement.classList.remove("search-open");
+      document.body.classList.remove("search-open");
     });
 
     // Delegated clicks for search results & library cards
@@ -13739,7 +13793,7 @@
     });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
