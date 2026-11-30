@@ -21,11 +21,21 @@
         var mt = document.getElementById("metaThemeColor");
         if (mt) mt.setAttribute("content", bgHex);
       } catch (e) {}
+      try {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;visibility:hidden;font-size:16px;line-height:1;width:0;height:0;pointer-events:none;";
+        document.documentElement.appendChild(probe);
+        var computedPx = parseFloat(window.getComputedStyle(probe).fontSize) || 16;
+        if (probe.parentNode) probe.parentNode.removeChild(probe);
+        if (computedPx > 16.2 || computedPx < 15.8) {
+          document.documentElement.style.fontSize = (256 / computedPx).toFixed(3) + "px";
+        }
+      } catch (e2) {}
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=30" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=30" />
+  <link rel="manifest" href="./manifest.json?v=31" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=31" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -43,20 +53,32 @@
       --ok-text: #047857;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
     html, body {
       transition: none !important;
     }
     body {
       margin: 0;
+      overflow-x: hidden;
+      max-width: 100vw;
+      touch-action: pan-y;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
       background-color: #f2f4f8;
       background-image: radial-gradient(circle at 15% 10%, #e0e7ff 0%, #f3f4f8 42%, #fdf2f8 100%);
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: calc(74px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
+      min-height: 100dvh;
+      padding-bottom: calc(66px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
     }
     #view-home > :last-child,
+    #view-session > :last-child,
     #view-test > :last-child,
     #view-library > :last-child,
     #view-sync > :last-child {
@@ -65,9 +87,33 @@
     .bottom-float-nav {
       bottom: max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px));
     }
+    .bottom-float-nav .nav-tab {
+      white-space: nowrap !important;
+    }
 
-    /* ==================== 单屏背词原生 iOS UIScrollView +1px 慢速橡皮筋回弹架构 ==================== */
-    /* 1. 仅在背词单屏激活时锁住根 html/body（防止 iOS WKWebView 叠加灵动岛 ~60px adjustedContentInset 产生底部大空隙，同时让长列表标签页保留完整原生回弹） */
+    /* 横向筛选栏防撑宽与原生顺滑横滑（避免触发安卓夸克/Chrome 边缘后退手势） */
+    #libFilterBar,
+    #libSentimentBar {
+      overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+    }
+
+    /* 弹窗在安卓小屏或软键盘弹起时内部可顺滑滚动，绝不遮住底部保存按钮 */
+    .modal-scroll-card {
+      max-height: 86vh;
+      max-height: 86dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    /* ==================== 跨平台背词滚动架构（iOS 大屏单页 +1px 橡皮筋回弹 + 安卓/矮视口全页面原生顺滑滚动零裁切） ==================== */
+    /* 1. 仅在 iOS 大屏单屏模式（in-session-lock）激活时锁住根 html/body；安卓浏览器与矮屏保持原生根文档自由滚动！ */
     html.in-session-lock:not(.search-open),
     body.in-session-lock:not(.search-open) {
       height: 100% !important;
@@ -75,7 +121,6 @@
       overflow: hidden !important;
       padding-bottom: 0 !important;
     }
-    /* 2. 将背词卡片区设为独立 fixed 原生滚动层，顶部控制栏（标题/搜索框/返回与进度条）稳固不动，内部 +1px 高度差激活真实 C++ UIScrollView 双向慢速橡皮筋回弹且静止位零缝隙 */
     body.in-session-lock:not(.search-open) #sessionBounceScroller {
       position: fixed;
       left: 0;
@@ -85,6 +130,7 @@
       overflow-y: scroll;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
+      touch-action: pan-y;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -100,10 +146,40 @@
       display: flex;
       flex-direction: column;
     }
+    /* 关键防裁切铁律：使用 flex: 1 0 auto（绝不用 min-height: 0 或 overflow: hidden 挤压），短内容自动撑满一屏，长内容或矮视口完整展开可滑！ */
     body.in-session-lock:not(.search-open) #sessionCardBox {
-      flex: 1 1 0%;
-      min-height: 0;
-      max-height: 660px;
+      flex: 1 0 auto;
+    }
+    body:not(.in-session-lock) #sessionBounceInner {
+      padding-top: 10px;
+    }
+
+    /* 窄屏与安卓大字体自适应防护（<=380px 顶栏/底栏绝不折行挤压） */
+    @media (max-width: 380px) {
+      header h1 {
+        font-size: 20px !important;
+      }
+      #btnQuickAddOpen,
+      #btnCloudSyncTop {
+        padding: 6px 9px !important;
+        font-size: 11.5px !important;
+      }
+      .theme-icon-btn {
+        width: 32px !important;
+        height: 32px !important;
+      }
+      .session-top-bar button {
+        padding-left: 9px !important;
+        padding-right: 9px !important;
+      }
+      #cardFamiliarityBars > span {
+        width: 11px !important;
+      }
+      .bottom-float-nav .nav-tab {
+        font-size: 13px !important;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+      }
     }
 
     /* 背面五层严格等距栈（❌ -> ✅ -> 📌 -> 状态胶囊 -> 底部双大键，每道空隙严格相等） */
@@ -273,9 +349,21 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 14px 36px -8px rgba(15, 23, 42, 0.095);
       }
     }
+    #cardWordTitle,
+    #cardWordTitleFront {
+      display: inline-block;
+      max-width: 100%;
+    }
     #cardWordTitle {
       letter-spacing: 0.06em;
       text-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+    }
+    .sentiment-cute-pill.pill-compact-xs {
+      padding: 4px 8.5px !important;
+      min-width: 60px !important;
+      min-height: 26px !important;
+      font-size: 11.5px !important;
+      gap: 3px !important;
     }
     #statTotalLoadedCount, #statCore90Unlearned, #statLiteralUnlearned, #statEmotionUnlearned,
     #statExamCoreUnlearned, #statPotentialUnlearned, #statConfusableUnlearned, #statDueReview,
@@ -296,6 +384,7 @@
     .btn-tap:active { transform: scale(0.97); }
     .hide-scroll::-webkit-scrollbar { display: none; }
     .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .whitespace-nowrap { white-space: nowrap; }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -427,9 +516,9 @@
 
     /* 底部提示条（#appToast）：精准锚定在卡片底边与底部导航栏顶边正中间的空白带，单行/双行文字全部严格水平居中 */
     #appToast {
-      bottom: calc(74px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
+      bottom: calc(66px + max(12px, calc(env(safe-area-inset-bottom, 14px) - 12px)));
       left: 50% !important;
-      transform: translate(-50%, 50%);
+      transform: translate(-50%, 0);
       width: max-content;
       max-width: min(296px, calc(100vw - 2.5rem));
       padding: 6px 14px !important;
@@ -696,7 +785,7 @@
     <!-- Header -->
     <header class="flex items-center justify-between gap-2.5 mb-2.5 sm:mb-4 shrink-0">
       <div class="min-w-0">
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Hello, 同学</h1>
+        <h1 class="text-[22px] sm:text-3xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap">Hello, 同学</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">只刷高频核心词 · 秒查全词典 · 艾宾浩斯排期</p>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -740,7 +829,7 @@
         <span id="searchResultCount" class="text-xs font-semibold text-slate-600">搜索结果</span>
         <button id="btnCloseSearchPanel" type="button" class="text-xs text-blue-600 font-medium hover:underline">收起搜索</button>
       </div>
-      <div id="searchResultsList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+      <div id="searchResultsList" class="space-y-2.5 max-h-[65vh] overflow-y-auto overscroll-contain pr-1"></div>
     </section>
 
     <!-- VIEW 1: HOME (学习) -->
@@ -984,7 +1073,7 @@
       <div id="sessionBounceScroller">
         <div id="sessionBounceInner">
           <!-- Flashcard Box -->
-          <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
+          <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between">
         <!-- 顶部公共两行：分类标签 + 熟悉度条 -->
         <div class="shrink-0">
           <div class="flex items-center justify-between gap-1.5">
@@ -1007,8 +1096,8 @@
         </div>
 
         <!-- Front View -->
-        <div id="cardFrontPrompt" class="flex-1 min-h-0 flex flex-col justify-between pt-2 pb-0.5">
-          <div class="flex-1 min-h-0 flex flex-col justify-evenly">
+        <div id="cardFrontPrompt" class="flex-1 flex flex-col justify-between gap-3 pt-2 pb-0.5">
+          <div class="flex-1 flex flex-col justify-evenly gap-3 py-1">
             <div id="frontWordZoneRel" class="word-zone-rel text-center">
               <div class="word-title-anchor">
                 <div id="cardWordTitleFront" class="text-[32px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">如履薄冰</div>
@@ -1049,7 +1138,7 @@
         </div>
 
         <!-- Back View: 单成语横向胶囊 + 双词 29px 大字平铺配右侧竖直胶囊（精准落在 (1/7) 正下方） -->
-        <div id="cardBackDetail" class="hidden flex-1 min-h-0 flex flex-col justify-between anim-fade-only">
+        <div id="cardBackDetail" class="hidden flex-1 flex flex-col justify-between anim-fade-only">
           <div id="backTopWordZone" class="word-zone-rel shrink-0 flex flex-col items-center justify-center text-center pt-3 pb-2.5">
             <div id="backWordPinyinAnchor" class="word-title-anchor">
               <div id="cardWordTitle" class="text-[31px] sm:text-4xl leading-tight font-extrabold tracking-wide text-slate-900">如履薄冰</div>
@@ -1062,8 +1151,8 @@
             <span id="cardSentimentBackVertBox" class="hidden sentiment-vertical-pill sentiment-pill-neg"></span>
           </div>
 
-          <div id="cardBackBottomStack" class="equal-gap-stack flex-1 min-h-0">
-            <div id="cardBackScrollArea" class="equal-gap-stack flex-1 min-h-0 overflow-hidden">
+          <div id="cardBackBottomStack" class="equal-gap-stack flex-1">
+            <div id="cardBackScrollArea" class="equal-gap-stack flex-1">
               <div id="backBoxTrap" class="back-exp-card px-3.5 py-2 rounded-2xl bg-rose-50/90 border border-rose-200/70">
                 <div class="text-xs font-bold text-rose-700 mb-0.5">❌ 常见望文生义 / 误用陷阱</div>
                 <div id="cardTrapText" class="text-[13px] sm:text-sm text-rose-950 leading-[1.42]"></div>
@@ -1253,7 +1342,7 @@
         </div>
 
         <div id="libCountSummary" class="text-xs text-slate-500 font-medium"></div>
-        <div id="libItemsContainer" class="space-y-2.5 max-h-[62vh] overflow-y-auto pr-1"></div>
+        <div id="libItemsContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -1381,7 +1470,7 @@
 
   <!-- Custom Add Word Modal -->
   <div id="modalAddWord" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card bg-white/95 w-full max-w-md p-5 space-y-3.5 anim-in">
+    <div class="glass-card modal-scroll-card bg-white/95 w-full max-w-md p-5 space-y-3.5 anim-in">
       <div class="flex items-center justify-between">
         <div class="text-base font-bold text-slate-900">添加自定义易错词 / 辨析组</div>
         <button id="btnCloseAddModal" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">关闭</button>
@@ -1439,7 +1528,7 @@
 
   <!-- Reset Confirm Modal (No native confirm()) -->
   <div id="modalConfirmReset" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card bg-white/95 w-full max-w-sm p-5 space-y-3.5 anim-in">
+    <div class="glass-card modal-scroll-card bg-white/95 w-full max-w-sm p-5 space-y-3.5 anim-in">
       <div class="text-base font-bold text-slate-900">确认重置学习记录？</div>
       <p class="text-xs text-slate-600 leading-relaxed">此操作将清空本机上的学习复习进度、错题本与已剔除名单（你手动新增的自定义词条会保留）。建议重置前先导出一份 JSON 备份。</p>
       <div class="flex justify-end gap-2 pt-1">
@@ -1451,7 +1540,7 @@
 
   <!-- Global Study Batch Settings Modal (全局每轮新词/复习词数量设置) -->
   <div id="modalStudySettings" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card bg-white/95 w-full max-w-sm p-5 space-y-4 anim-in">
+    <div class="glass-card modal-scroll-card bg-white/95 w-full max-w-sm p-5 space-y-4 anim-in">
       <div class="flex items-center justify-between">
         <div class="text-base font-bold text-slate-900">⚙️ 每轮背词量设置（全局生效）</div>
         <button id="btnCloseStudySettings" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">关闭</button>
@@ -1510,7 +1599,7 @@
 
   <!-- Daily Login Auto-Prompt Modal: Smart Anti-Forgetting Review Jump (每日首次打开提醒跳转「抗遗忘智能复习」，为 0 不弹，可一键跳过) -->
   <div id="modalYesterdayReview" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card bg-white/95 w-full max-w-sm p-5 space-y-4 anim-in">
+    <div class="glass-card modal-scroll-card bg-white/95 w-full max-w-sm p-5 space-y-4 anim-in">
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">
@@ -1561,16 +1650,16 @@
 
   <!-- Bottom Liquid Glass Floating Navigation -->
   <nav class="fixed bottom-float-nav left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.75rem)] max-w-md glass-pill rounded-full p-2 flex items-center justify-between">
-    <button data-nav="home" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-bold bg-slate-900 text-white">
+    <button data-nav="home" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-bold bg-slate-900 text-white whitespace-nowrap">
       学习
     </button>
-    <button data-nav="test" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="test" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
       测试
     </button>
-    <button data-nav="library" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="library" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
       筛词库
     </button>
-    <button data-nav="sync" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900">
+    <button data-nav="sync" type="button" class="nav-tab btn-tap flex-1 min-h-[40px] py-2.5 rounded-full text-center text-[14px] font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
       桌面与同步
     </button>
   </nav>
@@ -11337,7 +11426,7 @@
       }
       el.style.top = "auto";
       el.style.bottom = "";
-      el.style.transform = "translate(-50%, 50%)";
+      el.style.transform = "translate(-50%, 0)";
     }
 
     function showToast(msg, onUndo) {
@@ -11528,6 +11617,16 @@
       return { parenHint: parenHint, useVertPill: true };
     }
 
+    function isTrueIosTouchWebKit() {
+      var ua = String(navigator.userAgent || "");
+      if (/Android/i.test(ua)) return false;
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function shouldUseIosSingleScreenLock() {
+      return isTrueIosTouchWebKit() && window.innerHeight >= 740;
+    }
+
     function syncPillToStageTextCenter() {
       var stageEl = document.getElementById("cardFamiliarityStageText");
       var famRow = document.getElementById("familiarityBarRow");
@@ -11537,70 +11636,137 @@
       if (!stageRect.width) return;
       var stageCenterX = stageRect.left + stageRect.width / 2;
 
-      // 1. 单成语横向胶囊：中心对齐「初识巩固 (1/7)」中心
-      var hPills = [
-        document.getElementById("cardSentimentBackBox"),
-        document.getElementById("cardSentimentFrontBadge")
+      // 1. 单成语横向胶囊：优先中心对齐「初识巩固 (1/7)」，并在窄屏/大字号下严守与第 4 个汉字至少 7px 安全间距（绝不压字！）
+      var hPairs = [
+        { pill: document.getElementById("cardSentimentBackBox"), word: document.getElementById("cardWordTitle") },
+        { pill: document.getElementById("cardSentimentFrontBadge"), word: document.getElementById("cardWordTitleFront") }
       ];
-      for (var i = 0; i < hPills.length; i++) {
-        var pill = hPills[i];
-        if (!pill || pill.classList.contains("hidden")) continue;
+      for (var i = 0; i < hPairs.length; i++) {
+        var pill = hPairs[i].pill;
+        var wordEl = hPairs[i].word;
+        if (!pill || !wordEl) continue;
+        wordEl.style.transform = "";
+        pill.classList.remove("pill-compact-xs");
+        if (pill.classList.contains("hidden")) continue;
         var parent = pill.parentElement;
         if (!parent) continue;
         var pRect = parent.getBoundingClientRect();
+        if (!pRect.width) continue;
+
+        var wRect = wordEl.getBoundingClientRect();
         var pillW = pill.offsetWidth || 74;
         var desiredLeft = stageCenterX - pRect.left - pillW / 2;
-        var maxLeft = pRect.width - pillW;
-        if (desiredLeft > maxLeft) desiredLeft = maxLeft;
+        var minSafeLeft = (wRect.right - pRect.left) + 7;
+        var maxSafeLeft = pRect.width - pillW + 2;
+
+        // 若窄屏或安卓系统字体放大导致胶囊与第4字间距不足，先切换紧凑胶囊，必要时微移词头确保零重叠
+        if (minSafeLeft > maxSafeLeft) {
+          pill.classList.add("pill-compact-xs");
+          pillW = pill.offsetWidth || 62;
+          desiredLeft = stageCenterX - pRect.left - pillW / 2;
+          maxSafeLeft = pRect.width - pillW + 4;
+          if (minSafeLeft > maxSafeLeft) {
+            var shiftLeft = Math.min(18, Math.ceil(minSafeLeft - maxSafeLeft));
+            wordEl.style.transform = "translateX(-" + shiftLeft + "px)";
+            wRect = wordEl.getBoundingClientRect();
+            minSafeLeft = (wRect.right - pRect.left) + 6;
+          }
+        }
+
+        var finalLeft = Math.max(minSafeLeft, Math.min(desiredLeft, maxSafeLeft));
         pill.style.right = "auto";
-        pill.style.left = Math.round(desiredLeft * 10) / 10 + "px";
+        pill.style.left = Math.round(finalLeft * 10) / 10 + "px";
       }
 
-      // 2. 双词平铺竖直胶囊：精准落在右上 (1/7) 正下方的竖直空档列（与熟悉度框右内沿对齐）
-      var vPills = [
-        document.getElementById("cardSentimentBackVertBox"),
-        document.getElementById("cardSentimentFrontVertBadge")
+      // 2. 双词平铺竖直胶囊：精准落在右上 (1/7) 正下方的竖直空档列，窄屏下若双词过宽则自动微缩字号确保零碰擦
+      var vPairs = [
+        { vp: document.getElementById("cardSentimentBackVertBox"), word: document.getElementById("cardWordTitle") },
+        { vp: document.getElementById("cardSentimentFrontVertBadge"), word: document.getElementById("cardWordTitleFront") }
       ];
-      for (var k = 0; k < vPills.length; k++) {
-        var vp = vPills[k];
-        if (!vp || vp.classList.contains("hidden")) continue;
+      for (var k = 0; k < vPairs.length; k++) {
+        var vp = vPairs[k].vp;
+        var vWord = vPairs[k].word;
+        if (!vp) continue;
+        if (vWord) vWord.style.fontSize = "";
+        if (vp.classList.contains("hidden")) continue;
         var vParent = vp.parentElement;
         if (!vParent) continue;
         var vpRect = vParent.getBoundingClientRect();
+        if (!vpRect.width) continue;
         var vW = vp.offsetWidth || 26;
-        // Align right edge with stageEl.right (which is directly under `(1/7)`!), clamped to famRect.right
-        var targetRightX = famRect.right - 5;
+        var targetRightX = famRect.right - 4;
         var vLeft = targetRightX - vpRect.left - vW;
         vp.style.right = "auto";
         vp.style.left = Math.round(vLeft * 10) / 10 + "px";
+
+        if (vWord) {
+          var pillAbsLeft = vpRect.left + vLeft;
+          var vwRect = vWord.getBoundingClientRect();
+          var curPx = parseFloat(window.getComputedStyle(vWord).fontSize) || 29;
+          while ((vwRect.right > pillAbsLeft - 5 || vwRect.left < vpRect.left + 2) && curPx > 17) {
+            curPx -= 1.5;
+            vWord.style.fontSize = curPx + "px";
+            vwRect = vWord.getBoundingClientRect();
+          }
+        }
       }
     }
 
     function syncSessionBounceHeight() {
       var scroller = document.getElementById("sessionBounceScroller");
       var inner = document.getElementById("sessionBounceInner");
+      var cardBox = document.getElementById("sessionCardBox");
       var topBar = document.querySelector("#view-session .session-top-bar");
-      if (!scroller || !inner) return;
-      var isLocked = document.body.classList.contains("in-session-lock") && !document.body.classList.contains("search-open");
-      if (!isLocked) {
+      var navEl = document.querySelector(".bottom-float-nav");
+      if (!scroller || !inner || !cardBox) return;
+
+      if (currentView !== "session" || document.body.classList.contains("search-open")) {
+        document.documentElement.classList.remove("in-session-lock");
+        document.body.classList.remove("in-session-lock");
         scroller.style.top = "";
         inner.style.height = "";
+        inner.style.minHeight = "";
+        cardBox.style.minHeight = "";
         return;
       }
-      if (topBar) {
-        var tbRect = topBar.getBoundingClientRect();
-        if (tbRect.bottom > 0) {
-          var nextTop = Math.round(tbRect.bottom) + "px";
-          if (scroller.style.top !== nextTop) {
-            scroller.style.top = nextTop;
+
+      var wantIosLock = shouldUseIosSingleScreenLock();
+      document.documentElement.classList.toggle("in-session-lock", wantIosLock);
+      document.body.classList.toggle("in-session-lock", wantIosLock);
+
+      if (wantIosLock) {
+        cardBox.style.minHeight = "";
+        if (topBar) {
+          var tbRect = topBar.getBoundingClientRect();
+          if (tbRect.bottom > 0) {
+            var nextTop = Math.round(tbRect.bottom) + "px";
+            if (scroller.style.top !== nextTop) {
+              scroller.style.top = nextTop;
+            }
           }
         }
-      }
-      var ch = scroller.clientHeight;
-      if (ch > 0) {
-        var targetH = (ch + 1) + "px";
-        if (inner.style.height !== targetH) {
-          inner.style.height = targetH;
+        var ch = scroller.clientHeight;
+        if (ch > 0) {
+          inner.style.height = "auto";
+          var targetMinH = (ch + 1) + "px";
+          if (inner.style.minHeight !== targetMinH) {
+            inner.style.minHeight = targetMinH;
+          }
+        }
+      } else {
+        // 安卓与矮视口模式：100% 根文档自由顺滑滚动，同时让卡片在高屏下优雅撑满至底栏上方、在矮屏下完整展开不裁切！
+        scroller.style.top = "";
+        inner.style.height = "";
+        inner.style.minHeight = "";
+        if (navEl) {
+          var navRect = navEl.getBoundingClientRect();
+          var cardDocTop = cardBox.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+          var availFill = Math.round(navRect.top - cardDocTop - 6);
+          if (availFill >= 320) {
+            cardBox.style.minHeight = Math.min(availFill, 760) + "px";
+          } else {
+            cardBox.style.minHeight = "";
+          }
         }
       }
     }
@@ -11675,10 +11841,8 @@
         }
       }
 
-      // 3. 锁定单屏模式并立即在 0ms + rAF + 60ms 三重同步 +1px 原生回弹层高度！
+      // 3. 按平台与视口高度自适应激活 iOS 单屏回弹或安卓全页顺滑滚动，并在 0ms + rAF + 60ms 三重同步！
       if (isSess) {
-        document.documentElement.classList.add("in-session-lock");
-        document.body.classList.add("in-session-lock");
         var scEl = document.getElementById("sessionBounceScroller");
         if (scEl) scEl.scrollTop = 0;
         syncSessionBounceHeight();
@@ -11951,8 +12115,8 @@
       if (bTopZone && bStack && bScroll && bRate && bActRow) {
         var topPad = tier >= 1 ? "pt-2.5 pb-2" : "pt-3 pb-2.5";
         bTopZone.className = "word-zone-rel shrink-0 flex flex-col items-center justify-center text-center " + topPad;
-        bStack.className = stackCls + " flex-1 min-h-0";
-        bScroll.className = stackCls + " flex-1 min-h-0 overflow-hidden";
+        bStack.className = stackCls + " flex-1";
+        bScroll.className = stackCls + " flex-1";
         bRate.className = (sessionRevealed ? "" : "hidden ") + stackCls + " shrink-0";
         bActRow.className = "flex items-center " + (tier === 2 ? "gap-[6px]" : (tier === 1 ? "gap-[7.5px]" : "gap-[9px]"));
         var cardPad = tier === 2 ? "back-exp-card px-3.5 py-1" : (tier === 1 ? "back-exp-card px-3.5 py-1.5" : "back-exp-card px-3.5 py-2");
@@ -12033,6 +12197,9 @@
       document.getElementById("cardRatingBar").classList.add("hidden");
       var scCard = document.getElementById("sessionBounceScroller");
       if (scCard) scCard.scrollTop = 0;
+      if (window.scrollY > 0 || document.documentElement.scrollTop > 0) {
+        window.scrollTo(0, 0);
+      }
       syncSessionBounceHeight();
       syncPillToStageTextCenter();
       requestAnimationFrame(function () { syncSessionBounceHeight(); syncPillToStageTextCenter(); });
@@ -12095,22 +12262,22 @@
         regretBtn.classList.remove("hidden");
         nextBtn.innerHTML = '下一词 →<span class="hidden sm:inline">（空格键）</span>';
         if (willRepeatInRound) {
-          banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200/70 truncate";
+          banner.className = "text-[11.5px] sm:text-xs text-center font-semibold px-2.5 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200/70 leading-snug";
           banner.textContent = "✓ 本次答对 · 再复核 1 次过关（想错点左下纠偏）";
         } else {
-          banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 truncate";
+          banner.className = "text-[11.5px] sm:text-xs text-center font-semibold px-2.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 leading-snug";
           banner.textContent = "✓ 已判「认识」· 核对无误点下一词，想错点左下纠偏";
         }
       } else if (choice === "vague") {
         regretBtn.classList.remove("hidden");
         nextBtn.innerHTML = '记住了，下一词 →<span class="hidden sm:inline">（空格键）</span>';
-        banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 truncate";
-        banner.textContent = "已记「模糊」· 本组内将再次抽查，想反可点左下纠偏";
+        banner.className = "text-[11.5px] sm:text-xs text-center font-semibold px-2.5 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 leading-snug";
+        banner.textContent = "已记「模糊」· 本组内将再次抽查，想反点左下纠偏";
       } else {
         regretBtn.classList.add("hidden");
         nextBtn.innerHTML = '记住了，下一词 →<span class="hidden sm:inline">（空格键）</span>';
-        banner.className = "text-xs text-center font-semibold px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70 truncate";
-        banner.textContent = "已记「不认识」· 本组内将循环重现并排入首轮复习";
+        banner.className = "text-[11.5px] sm:text-xs text-center font-semibold px-2.5 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200/70 leading-snug";
+        banner.textContent = "已记「不认识」· 本组内循环重现并排入首轮复习";
       }
       document.getElementById("cardFrontPrompt").classList.add("hidden");
       document.getElementById("cardBackDetail").classList.remove("hidden");
@@ -13007,12 +13174,12 @@
       if (state.favorites[item.id]) delete state.favorites[item.id];
       else state.favorites[item.id] = true;
       saveState();
-      renderCurrentCard();
-      if (sessionRevealed) {
-        document.getElementById("cardFrontPrompt").classList.add("hidden");
-        document.getElementById("cardBackDetail").classList.remove("hidden");
-        document.getElementById("cardRatingBar").classList.remove("hidden");
-      }
+      var isFavNow = !!state.favorites[item.id];
+      var favBtnEl = document.getElementById("btnSessionFav");
+      favBtnEl.textContent = isFavNow ? "★ 已收藏" : "☆ 收藏";
+      favBtnEl.className = isFavNow
+        ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+        : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap";
       renderHomeStats();
     });
 
@@ -14395,7 +14562,9 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=30", { updateViaCache: "none" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js?v=31", { updateViaCache: "none" }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+        }).catch(function () {});
       });
     }
   </script>
