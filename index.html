@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=33" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=33" />
+  <link rel="manifest" href="./manifest.json?v=35" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=35" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -644,6 +644,62 @@
       transform: translateX(19px);
     }
 
+    
+    /* 双词对比智能录入分段开关与双栏配对框 */
+    .add-mode-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3.5px;
+      border-radius: 14px;
+      background: rgba(226, 232, 240, 0.72);
+    }
+    html[data-theme="dark"] .add-mode-seg {
+      background: rgba(15, 23, 42, 0.85) !important;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .add-mode-btn {
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.16s ease;
+      color: #475569;
+    }
+    .add-mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="dark"] .add-mode-btn {
+      color: #94a3b8 !important;
+    }
+    html[data-theme="dark"] .add-mode-btn.active {
+      background: rgba(37, 99, 235, 0.28) !important;
+      color: #f8fafc !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .vs-pair-SwapBtn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid #c7d2fe;
+      flex-shrink: 0;
+    }
+    html[data-theme="dark"] .vs-pair-SwapBtn {
+      background: rgba(99, 102, 241, 0.22) !important;
+      color: #c7d2fe !important;
+      border-color: rgba(129, 140, 248, 0.35) !important;
+    }
+
     /* 弹窗遮罩与深色弹层底板 */
     html[data-theme="dark"] #modalAddWord > .glass-card,
     html[data-theme="dark"] #modalConfirmReset > .glass-card,
@@ -984,9 +1040,14 @@
             <div class="text-lg font-bold text-slate-900">易混双字实词精准辨析</div>
             <p class="text-xs text-slate-500 mt-1 leading-relaxed">多数双字实词为中性，单独标出「牟取/谋取、干涉/干预、不耻/不齿、篡改/窜改」等 18 组带褒贬差异的必考实词。</p>
           </div>
-          <button data-action="start-study" data-cat="confusable_words" type="button" class="btn-tap w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 shadow-sm">
-            专练易混实词组
-          </button>
+          <div class="flex items-center gap-2">
+            <button data-action="start-study" data-cat="confusable_words" type="button" class="btn-tap flex-1 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 shadow-sm whitespace-nowrap">
+              专练易混实词组
+            </button>
+            <button id="btnHomeOpenCompareBuilder" type="button" class="btn-tap py-2.5 px-3 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold hover:bg-teal-100 whitespace-nowrap shrink-0" title="输入两个易混词，自动生成对比辨析卡加入背词库">
+              ＋ 自组对比
+            </button>
+          </div>
         </div>
 
         <!-- Card 6: 今日艾宾浩斯记忆曲线复习（对标不背单词） -->
@@ -1468,60 +1529,88 @@
 
   </div>
 
-  <!-- Custom Add Word Modal -->
+  <!-- Custom Add Word & Smart Two-Word Comparison Builder Modal -->
   <div id="modalAddWord" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card modal-scroll-card bg-white/95 w-full max-w-md p-5 space-y-3.5 anim-in">
-      <div class="flex items-center justify-between">
-        <div class="text-base font-bold text-slate-900">添加自定义易错词 / 辨析组</div>
-        <button id="btnCloseAddModal" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">关闭</button>
+    <div class="glass-card modal-scroll-card bg-white/95 w-full max-w-md p-4 sm:p-5 space-y-2.5 anim-in">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-base font-extrabold text-slate-900">自定义添词 · 智能双词对比</div>
+        <button id="btnCloseAddModal" type="button" class="btn-tap text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">关闭</button>
       </div>
+
+      <!-- Segmented Mode Switcher -->
+      <div class="add-mode-seg" role="tablist">
+        <button id="btnTabCompareMode" type="button" class="btn-tap add-mode-btn active whitespace-nowrap">⚖️ 双词对比组</button>
+        <button id="btnTabSingleMode" type="button" class="btn-tap add-mode-btn whitespace-nowrap">📝 单个易错词</button>
+      </div>
+
       <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">词条或实词对比组 *</label>
-          <input id="addWordTitle" type="text" placeholder="例如：侧目而视 或 遏制 vs 遏止" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+        <!-- Mode A: Smart Dual-Word Comparison Input -->
+        <div id="compareBuilderZone" class="space-y-2 p-3 rounded-2xl bg-indigo-50/60 border border-indigo-200/70">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-indigo-900">输入两个想对比的词（支持空格/顿号连输自动拆词）</span>
+            <button id="btnAutoGenCompareNow" type="button" class="btn-tap text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-indigo-600 text-white whitespace-nowrap">⚡ 智能重写</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="inputCompareWordA" type="text" placeholder="词语一（如：遏制）" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+            <button id="btnSwapCompareWords" type="button" class="btn-tap vs-pair-SwapBtn" title="交换左右词语顺序">⇄</button>
+            <input id="inputCompareWordB" type="text" placeholder="词语二（如：遏止）" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div id="compareAutoStatusHint" class="text-[11px] text-slate-500 leading-snug">
+            直接连输如「一蹴而就 一挥而就」或「法治、法制」，将自动排成 <strong class="text-indigo-700">A vs B</strong> 并从内置 3 万词库提取对比解析（提问页隐藏底部提示不剧透）。
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+
+        <!-- Mode B: Single Word Title Input -->
+        <div id="singleBuilderZone" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">单个易错词条 *</label>
+          <input id="addWordTitle" type="text" placeholder="例如：侧目而视（输入后自动尝试匹配内置词典）" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">归属词书</label>
-            <select id="addWordCat" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
-              <option value="literal_trap">望文生义</option>
-              <option value="error_prone_idiom">专项二·褒贬与对象</option>
-              <option value="exam_core">词书三·真题核心词</option>
-              <option value="potential_hot">词书四·时评潜力词</option>
+            <select id="addWordCat" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
               <option value="confusable_words">专项五·易混实词</option>
+              <option value="literal_trap">专项一·望文生义</option>
+              <option value="error_prone_idiom">专项二·褒贬对象</option>
+              <option value="exam_core">词书三·真题核心</option>
+              <option value="potential_hot">词书四·时评潜力</option>
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">感情色彩 *</label>
-            <select id="addWordSentiment" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
-              <option value="贬义">贬义</option>
-              <option value="褒义">褒义</option>
-              <option value="中性" selected>中性</option>
-              <option value="褒贬对比">褒贬两用 / 对比</option>
+            <label class="block font-semibold text-slate-700 mb-1">感情色彩</label>
+            <select id="addWordSentiment" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="中性" selected>☁️ 中性</option>
+              <option value="褒贬对比">🎭 褒贬对比/两用</option>
+              <option value="褒义">🌟 褒义</option>
+              <option value="贬义">💥 贬义</option>
             </select>
           </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">拼音（选填）</label>
-            <input id="addWordPinyin" type="text" placeholder="例如：bù kān zhī lùn" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <div class="col-span-2 sm:col-span-1">
+            <label id="labelAddSubHint" class="block font-semibold text-slate-700 mb-1">背面速记短签（正面隐藏）</label>
+            <input id="addWordPinyin" type="text" placeholder="如：压制过程 vs 迫使停止" class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
           </div>
         </div>
+
         <div>
-          <label class="block font-semibold text-rose-700 mb-1">❌ 望文生义或常见误用点 *</label>
-          <input id="addWordTrap" type="text" placeholder="例如：误以为只是斜着眼睛随便看一看" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <label class="block font-semibold text-rose-700 mb-1">❌ 常见混用 / 望文生义陷阱（自动生成·可改）*</label>
+          <input id="addWordTrap" type="text" placeholder="输入上方词语后自动生成易混点，也可自行修改" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
         </div>
         <div>
-          <label class="block font-semibold text-emerald-700 mb-1">✅ 准确本义与辨析边界 *</label>
-          <textarea id="addWordMeaning" rows="2" placeholder="例如：斜着眼睛不敢正视，形容畏惧而又愤恨。" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <label class="block font-semibold text-emerald-700 mb-1">✅ 权威本义与辨析边界（自动生成·可改）*</label>
+          <textarea id="addWordMeaning" rows="2" placeholder="输入上方两词后自动调取词库生成双词边界对比" class="w-full px-3 py-2 rounded-xl border border-slate-200 leading-relaxed"></textarea>
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">📌 搭配或例句补充（选填）</label>
-          <input id="addWordUsage" type="text" placeholder="记录真题原句或搭配口诀" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <label class="block font-semibold text-slate-700 mb-1">📌 考场语境与异字抓手（选填）</label>
+          <input id="addWordUsage" type="text" placeholder="自动提炼异字记忆口诀或常见搭配" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
         </div>
-        <div id="addWordError" class="hidden text-rose-600 font-semibold">请填写词条名称、常见误用点与准确本义。</div>
+        <div id="addWordError" class="hidden text-rose-600 font-semibold">请先输入需要对比的两个词语（或单个词条及释义）。</div>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="btnCancelAddModal" type="button" class="btn-tap px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">取消</button>
-        <button id="btnSaveCustomWord" type="button" class="btn-tap px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">保存到词库</button>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button id="btnCancelAddModal" type="button" class="btn-tap px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">取消</button>
+        <button id="btnSaveCustomWord" type="button" class="btn-tap px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold whitespace-nowrap">加入背词库</button>
+        <button id="btnSaveAndReviewToday" type="button" class="btn-tap px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm whitespace-nowrap">加入并立即背</button>
       </div>
     </div>
   </div>
@@ -12879,7 +12968,7 @@
       var left = document.createElement("div");
       left.className = "flex items-center gap-2 flex-wrap";
       var title = document.createElement("span");
-      title.className = "text-sm font-extrabold text-slate-900";
+      title.className = "text-sm font-extrabold text-slate-900 whitespace-nowrap";
       title.textContent = w.word + (w.aliases && w.aliases.length ? ("（亦作：" + w.aliases.join("/") + "）") : "");
 
       if (w.pinyin) {
@@ -12918,6 +13007,15 @@
       var right = document.createElement("div");
       right.className = "flex items-center gap-1.5 shrink-0";
 
+      if (!isDismissedView && String(w.word || "").indexOf(" vs ") === -1 && String(w.word || "").indexOf(" / ") === -1) {
+        var pairBtn = document.createElement("button");
+        pairBtn.type = "button";
+        pairBtn.setAttribute("data-pairword", w.word);
+        pairBtn.className = "btn-tap text-[11px] font-bold px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 whitespace-nowrap";
+        pairBtn.textContent = "⚖️ 配对";
+        right.appendChild(pairBtn);
+      }
+
       if (isDismissedView) {
         var resBtn = document.createElement("button");
         resBtn.type = "button";
@@ -12938,7 +13036,7 @@
         var enrollBtn = document.createElement("button");
         enrollBtn.type = "button";
         enrollBtn.setAttribute("data-enrollid", w.id);
-        enrollBtn.className = "btn-tap px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700";
+        enrollBtn.className = "btn-tap px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 whitespace-nowrap";
         enrollBtn.textContent = "＋ 加入背词";
 
         right.appendChild(favBtn0);
@@ -12957,7 +13055,8 @@
         disBtn.type = "button";
         disBtn.setAttribute("data-dismissid", w.id);
         disBtn.className = "btn-tap px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900";
-        disBtn.textContent = "⚡ 太简单剔除";
+        disBtn.textContent = "⚡ 剔除";
+        disBtn.className += " whitespace-nowrap";
 
         right.appendChild(favBtn);
         right.appendChild(disBtn);
@@ -13262,6 +13361,12 @@
 
     // Delegated clicks for search results & library cards
     function handleWordActionDelegation(e) {
+      var pairBtn = e.target.closest("[data-pairword]");
+      if (pairBtn) {
+        var pw = pairBtn.getAttribute("data-pairword");
+        openAddWordModal("compare", pw);
+        return;
+      }
       var enrollBtn = e.target.closest("[data-enrollid]");
       if (enrollBtn) {
         var eid = enrollBtn.getAttribute("data-enrollid");
@@ -13369,18 +13474,425 @@
       renderTestHub();
     });
 
-    // Custom word modal
+    // =========================================================================
+    // SMART TWO-WORD COMPARISON BUILDER & CUSTOM WORD ENGINE
+    // =========================================================================
+    var addModalMode = "compare"; // 'compare' | 'single'
+
+    // 高频行测易混双字词与核心语素微词典（补充 31,648 四字成语库之外的双字/三字实词秒级对比）
+    var BUILTIN_CONFUSABLE_2CHAR_DICT = {
+      "遏制": { tag: "压制控制过程", m: "重在「制」（控制、压住），指把不断蔓延发展的势头控制在一定限度内，不代表彻底停下（如遏制疫情蔓延、遏制腐败势头）。", s: "中性" },
+      "遏止": { tag: "迫使彻底停止", m: "重在「止」（停止、到头），语义更重，指用力阻止使之完全停下来，多用于来势凶猛的洪流、战争或怒火（如不可遏止的怒火）。", s: "中性" },
+      "法治": { tag: "动态依法治理", m: "重在「治」（治理方式与理念），指依照法律治理国家的现代政治原则与动态实践（如全面依法治国、法治社会）。", s: "褒义" },
+      "法制": { tag: "静态法律制度", m: "重在「制」（规章制度体系），指国家制定的法律、法规及相关制度总称，属静态名词（如健全法制建设、法制宣传）。", s: "中性" },
+      "一蹴而就": { tag: "一步踏成·做成难事", m: "「蹴」意为踏；踏一步就成功，比喻事情轻而易举，一下子就能完成（多用于否定句，如改革绝非一蹴而就）。", s: "中性" },
+      "一挥而就": { tag: "挥笔写成·文思敏捷", m: "「挥」指挥动笔墨；一动笔很快就写完画完，专形容写字、写文章、作画极快且才思敏捷。", s: "褒义" },
+      "传颂": { tag: "辗转传布颂扬", m: "重在「颂」（赞颂），指广泛传布并称道颂扬，对象多为英雄事迹、崇高美德（如事迹广为传颂）。", s: "褒义" },
+      "传诵": { tag: "辗转传布吟诵", m: "重在「诵」（诵读），指辗转流传朗诵，对象多为诗词名篇、佳句名言（如千古传诵的诗篇）。", s: "中性" },
+      "品位": { tag: "名词·格调档次", m: "名词，原指矿石含矿量，现指文艺作品、城市环境或人的审美格调与档次高低（如提升城市文化品位、高品位）。", s: "中性" },
+      "品味": { tag: "动词·体味鉴赏", m: "主要作动词，指仔细品尝味道或深入体味、玩味其中的妙处（如品味茶香、细细品味人生）。", s: "中性" },
+      "中止": { tag: "中途暂时中断", m: "重在「中」（半途），指事情做到中途因故停下来，后续仍可能恢复继续（如中止比赛、中止谈判）。", s: "中性" },
+      "终止": { tag: "最终彻底结束", m: "重在「终」（终点），指彻底结束、停止，不再继续（如终止合同、任期终止）。", s: "中性" },
+      "声明": { tag: "公开正式表态", m: "指公开宣布立场态度（动词），或公开表态的文告（名词），重在「让公众知晓立场」（如发表严正声明）。", s: "中性" },
+      "申明": { tag: "郑重陈述解释", m: "重在「申」（陈述理由），指郑重说明解释理由以消除误解（如申明纪律、再三申明原委）。", s: "中性" },
+      "盈利": { tag: "结果·获得利润", m: "重在「盈」（盈余结果），指扣除成本后实际获得了利润，与「亏损」相对（如实现扭亏盈利、盈利丰厚）。", s: "中性" },
+      "营利": { tag: "目的·谋求利润", m: "重在「营」（谋求目的），指以追逐利润为目的（如非营利组织、不以营利为目的）。", s: "中性" },
+      "质疑": { tag: "提出疑问（接宾语）", m: "意为「拿着疑问请教或提出怀疑」，及物动词，后面可直接跟怀疑对象（如质疑数据真实性、受到公众质疑）。", s: "中性" },
+      "置疑": { tag: "表示怀疑（否定式）", m: "意为「加以怀疑」，现代汉语几乎只用于否定式「不容置疑」「毋庸置疑」，后面不能直接带宾语。", s: "中性" },
+      "委曲": { tag: "曲折调子或事情原委", m: "重在「曲」（弯曲、曲折），指曲调婉转或事情的曲折详情原委（如倾诉一番委曲、委曲求全）。", s: "中性" },
+      "委屈": { tag: "受冤枉心里难受", m: "重在心理感受，指受到不公平待遇或指责而心里难过冤枉（如满腹委屈、受了委屈）。", s: "中性" },
+      "原型": { tag: "文学设计原始模型", m: "指文学作品塑造人物形象所依据的现实人物，或工程制造的最初模型样本（如阿Q的生活原型、产品原型机）。", s: "中性" },
+      "原形": { tag: "本来面目（多含贬义）", m: "指拆穿伪装后的本来面貌，常含贬义（如原形毕露、被打回原形）。", s: "贬义" },
+      "工夫": { tag: "占用的时间与空闲", m: "主要指耗费的时间、空闲时候（如花了三天工夫、没工夫理会；铁杵磨成针靠的是时间工夫）。", s: "中性" },
+      "功夫": { tag: "本领造诣与武术", m: "主要指长期苦练得来的本领、造诣、武术技艺（如硬功夫、基本功、嘴上功夫）。", s: "中性" },
+      "包含": { tag: "里头容纳含有", m: "重在「含」（里面装有），指事物内部含有某种成分或道理（如这句话包含深意、费用包含早餐）。", s: "中性" },
+      "包涵": { tag: "客套请求宽容原谅", m: "重在「涵」（涵养宽恕），专用于请人原谅体谅的客套用语（如招待不周请多包涵）。", s: "褒义" },
+      "沟通": { tag: "中性·双向交流疏通", m: "中性偏褒，指人与人、部门或水域之间正常交流信息、消除隔阂（如加强医患沟通、沟通南北水系）。", s: "中性" },
+      "勾通": { tag: "贬义·暗中串通勾结", m: "纯贬义，指暗中非法串通、勾结干坏事（如暗中勾通外敌、内外勾通舞弊）。", s: "贬义" },
+      "谋取": { tag: "中性·设法取得", m: "中性词，指设法取得合法正当利益（如为群众谋取福祉、谋取生计）。", s: "中性" },
+      "牟取": { tag: "贬义·非法攫取", m: "贬义词，专指用不正当或非法手段追逐名利（如牟取暴利、非法牟利）。", s: "贬义" },
+      "考察": { tag: "实地观察与深入调研", m: "重在「察」（观察审视），指实地观察调查研究，或对干部政绩进行长期全面了解（如出国实地考察、考察生态环境）。", s: "中性" },
+      "考查": { tag: "用一定标准考核检查", m: "重在「查」（核查考评），指用考试、定量指标去检验学习成绩或工作成效（如行测重点考查逻辑填空）。", s: "中性" },
+      "以至": { tag: "顺承递进·直到/甚至", m: "表时间、数量、程度或范围的顺向延伸，也可表自然产生的结果（不分好坏，如从小到大以至无穷、专心读书以至忘食）。", s: "中性" },
+      "以致": { tag: "因果导致·多接坏结果", m: "意为「因而造成」，后面专门引出消极、不希望出现的不良后果（如疏忽大意以致酿成事故）。", s: "贬义" }
+    };
+
+    var MORPHEME_CHAR_MAP = {
+      "制":"控制压住/制度","止":"彻底停止","治":"动态治理","定":"敲定确立","订":"商讨起草",
+      "度":"时间流逝","渡":"涉水/过难关","察":"细致观察审视","查":"核查考评办案","窜":"改动具体字句",
+      "篡":"蓄意作伪曲解","利":"合法权益利益","力":"强制支配力量","限":"抽象范围尽头","线":"具体分界线条",
+      "合":"相聚闭合","汇":"水流力量汇聚","会":"人员相见","化":"表面变化修饰","妆":"美容打扮",
+      "装":"穿戴乔装","扶":"平行广义扶助","抚":"上对下教养爱护","赋":"郑重授予重大使命","付":"具体交予款物",
+      "反应":"受刺激产生回应","反映":"映照情况/向上转达","蹴":"踏步","挥":"挥笔动毫","胫":"小腿",
+      "翼":"翅膀","春":"温润教化","和":"态度温和","侃":"理直从容","夸":"浮夸不实"
+    };
+
+    function lookupSingleWordKnowledge(wordStr) {
+      var w = String(wordStr || "").trim();
+      if (!w) return null;
+      if (BUILTIN_CONFUSABLE_2CHAR_DICT[w]) {
+        var d2 = BUILTIN_CONFUSABLE_2CHAR_DICT[w];
+        return { word: w, shortTag: d2.tag, meaning: d2.m, trap: "", usage: "", sentiment: d2.s || "中性" };
+      }
+      var pools = [BUILTIN_WORDS, state.customWords, BUILTIN_DICT_WORDS, cloudExpandedWords, fullXinhuaDictWords];
+      // 1) Exact single-entry match
+      for (var p = 0; p < pools.length; p++) {
+        var arr = pools[p] || [];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] && arr[i].word === w) {
+            var sInfo = getWordSentimentInfo(arr[i]);
+            var shortM = String(arr[i].meaning || "").replace(/^“[^”]+”/, "").split(/[。；]/)[0].slice(0, 14);
+            return {
+              word: w,
+              shortTag: shortM,
+              meaning: arr[i].meaning,
+              trap: arr[i].trap || "",
+              usage: arr[i].usage || "",
+              sentiment: sInfo.sentiment || "中性"
+            };
+          }
+        }
+      }
+      // 2) Mine sub-word definition from existing `A vs B` built-in entries!
+      for (var q = 0; q < BUILTIN_WORDS.length; q++) {
+        var bw = BUILTIN_WORDS[q];
+        if (!bw || bw.word.indexOf(" vs ") === -1) continue;
+        var sp = bw.word.split(/\s+vs\s+/);
+        var idx = sp[0].trim() === w ? 0 : (sp[1] && sp[1].trim() === w ? 1 : -1);
+        if (idx >= 0) {
+          var pyParts = String(bw.pinyin || "").split(/\s+vs\s+/);
+          var subShort = (pyParts[idx] || "").trim();
+          var mClauses = String(bw.meaning || "").split(/；/);
+          var matchedClause = "";
+          for (var c = 0; c < mClauses.length; c++) {
+            if (mClauses[c].indexOf(w) !== -1) { matchedClause = mClauses[c].trim(); break; }
+          }
+          if (!matchedClause && mClauses[idx]) matchedClause = mClauses[idx].trim();
+          var bSent = getWordSentimentInfo(bw).sentiment;
+          return {
+            word: w,
+            shortTag: subShort || matchedClause.slice(0, 10),
+            meaning: matchedClause || bw.meaning,
+            trap: bw.trap || "",
+            usage: bw.usage || "",
+            sentiment: bSent === "褒贬对比" ? "中性" : bSent
+          };
+        }
+      }
+      return null;
+    }
+
+    function extractDiffCharsInfo(wA, wB) {
+      var diffA = [], diffB = [];
+      var maxLen = Math.max(wA.length, wB.length);
+      if (wA.length === wB.length) {
+        for (var i = 0; i < maxLen; i++) {
+          if (wA.charAt(i) !== wB.charAt(i)) {
+            diffA.push(wA.charAt(i));
+            diffB.push(wB.charAt(i));
+          }
+        }
+      }
+      return { a: diffA.join("·"), b: diffB.join("·") };
+    }
+
+    function isPureCjkWordToken(tok) {
+      return /^[\u4e00-\u9fff]{2,6}$/.test(String(tok || "").trim());
+    }
+
+    function trySmartSplitPairInput(rawStr) {
+      var s = String(rawStr || "").trim();
+      if (!s) return null;
+      if (/\s+|[、，,\/｜|—\-]|(?:vs|VS|对比)/.test(s)) {
+        var cleaned = s.replace(/\s*(?:vs|VS|Vs|v\.s\.|对比)\s*/g, "||").replace(/[、，,\/｜|—\-\s]+/g, "||");
+        var parts = cleaned.split("||").map(function (x) { return x.trim(); }).filter(Boolean);
+        if (parts.length >= 2 && isPureCjkWordToken(parts[0]) && isPureCjkWordToken(parts[1])) {
+          return [parts[0], parts[1]];
+        }
+      }
+      var mConj = s.match(/^([\u4e00-\u9fff]{2,4})[和与跟及]([\u4e00-\u9fff]{2,4})$/);
+      if (mConj && mConj[1].length === mConj[2].length) {
+        return [mConj[1], mConj[2]];
+      }
+      if (/^[\u4e00-\u9fff]{8}$/.test(s)) {
+        return [s.slice(0, 4), s.slice(4, 8)];
+      }
+      return null;
+    }
+
+    function findExistingExactPair(wA, wB) {
+      var t1 = wA + " vs " + wB;
+      var t2 = wB + " vs " + wA;
+      var pools = [BUILTIN_WORDS, state.customWords];
+      for (var p = 0; p < pools.length; p++) {
+        var arr = pools[p] || [];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] && (arr[i].word === t1 || arr[i].word === t2)) {
+            return arr[i];
+          }
+        }
+      }
+      return null;
+    }
+
+    function autoSynthesizeComparisonFields(forceOverwrite) {
+      if (addModalMode !== "compare") return;
+      var inpA = document.getElementById("inputCompareWordA");
+      var inpB = document.getElementById("inputCompareWordB");
+      var hintEl = document.getElementById("compareAutoStatusHint");
+      var wA = inpA.value.trim();
+      var wB = inpB.value.trim();
+      if (!wA || !wB) return;
+
+      // Check if exact pair already exists in built-in or custom decks
+      var exact = findExistingExactPair(wA, wB);
+      if (exact) {
+        var exSent = getWordSentimentInfo(exact).sentiment;
+        document.getElementById("addWordCat").value = exact.cat === "confusable_words" || exact.cat === "literal_trap" || exact.cat === "error_prone_idiom" || exact.cat === "exam_core" || exact.cat === "potential_hot" ? exact.cat : "confusable_words";
+        document.getElementById("addWordSentiment").value = exSent;
+        document.getElementById("addWordPinyin").value = exact.pinyin || "";
+        document.getElementById("addWordTrap").value = exact.trap || "";
+        document.getElementById("addWordMeaning").value = exact.meaning || "";
+        document.getElementById("addWordUsage").value = exact.usage || "";
+        hintEl.innerHTML = '✓ 已从内置精校库匹配到现成对比组 <strong class="text-emerald-700">' + escapeWordHtml(wA + " vs " + wB) + '</strong>，可直接微调保存或一键排入今日复习。';
+        return;
+      }
+
+      var kA = lookupSingleWordKnowledge(wA);
+      var kB = lookupSingleWordKnowledge(wB);
+      var diff = extractDiffCharsInfo(wA, wB);
+
+      // Auto-select deck category: 2~3 char words -> confusable_words; 4+ char idioms -> literal_trap / error_prone_idiom
+      var isShortWords = (wA.length <= 3 && wB.length <= 3);
+      var sA = kA ? kA.sentiment : "中性";
+      var sB = kB ? kB.sentiment : "中性";
+      var autoSent = "中性";
+      if (sA !== sB && (sA === "褒义" || sA === "贬义" || sB === "褒义" || sB === "贬义")) {
+        autoSent = "褒贬对比";
+      } else if (sA === sB) {
+        autoSent = sA;
+      }
+      document.getElementById("addWordSentiment").value = autoSent;
+      document.getElementById("addWordCat").value = isShortWords
+        ? "confusable_words"
+        : (autoSent === "褒贬对比" ? "error_prone_idiom" : "literal_trap");
+
+      var hintA = (kA && kA.shortTag) ? kA.shortTag : (diff.a && MORPHEME_CHAR_MAP[diff.a] ? MORPHEME_CHAR_MAP[diff.a] : ("侧重「" + (diff.a || wA) + "」"));
+      var hintB = (kB && kB.shortTag) ? kB.shortTag : (diff.b && MORPHEME_CHAR_MAP[diff.b] ? MORPHEME_CHAR_MAP[diff.b] : ("侧重「" + (diff.b || wB) + "」"));
+      var backTagline = hintA + " vs " + hintB;
+
+      var trapStr = diff.a && diff.b
+        ? ("易因字面相近（关键异字「" + diff.a + " / " + diff.b + "」）混淆两词的搭配对象、轻重侧重或感情色彩。")
+        : ("易在行测逻辑填空中混淆「" + wA + "」与「" + wB + "」的语境侧重与适用范围。");
+      if (autoSent === "褒贬对比") {
+        trapStr = "注意感情色彩截然不同：「" + wA + "」偏" + sA + "，「" + wB + "」偏" + sB + "，切忌褒贬混用。";
+      }
+
+      var meanPartA = kA && kA.meaning
+        ? (kA.meaning.indexOf("“" + wA) === 0 ? kA.meaning.replace(/。$/, "") : ("“" + wA + "”" + kA.meaning.replace(/。$/, "")))
+        : ("“" + wA + "”侧重于「" + (diff.a && MORPHEME_CHAR_MAP[diff.a] ? MORPHEME_CHAR_MAP[diff.a] : (diff.a || wA)) + "」的语境含义");
+      var meanPartB = kB && kB.meaning
+        ? (kB.meaning.indexOf("“" + wB) === 0 ? kB.meaning.replace(/。$/, "") : ("“" + wB + "”" + kB.meaning.replace(/。$/, "")))
+        : ("“" + wB + "”侧重于「" + (diff.b && MORPHEME_CHAR_MAP[diff.b] ? MORPHEME_CHAR_MAP[diff.b] : (diff.b || wB)) + "」的语境含义");
+      var meaningStr = meanPartA + "；" + meanPartB + "。";
+
+      var usageStr = diff.a && diff.b
+        ? ("抓异字秒判：见「" + diff.a + "」想“" + hintA + "”（选" + wA + "）；见「" + diff.b + "」想“" + hintB + "”（选" + wB + "）。")
+        : ("做题时先看横线前后搭配宾语与感情色彩，区分「" + wA + "」与「" + wB + "」。");
+
+      document.getElementById("addWordPinyin").value = backTagline;
+      document.getElementById("addWordTrap").value = trapStr;
+      document.getElementById("addWordMeaning").value = meaningStr;
+      document.getElementById("addWordUsage").value = usageStr;
+
+      var hitCount = (kA ? 1 : 0) + (kB ? 1 : 0);
+      hintEl.innerHTML = hitCount === 2
+        ? ('✓ 已自动调取词库生成 <strong class="text-indigo-700">' + escapeWordHtml(wA + " vs " + wB) + '</strong> 对比卡（提问页仅显词语不剧透，下方字段均可按需手改）。')
+        : ('✓ 已按异字语素为你自动排好 <strong class="text-indigo-700">' + escapeWordHtml(wA + " vs " + wB) + '</strong> 对比框架，可直接保存或补充你的笔记。');
+    }
+
+    function switchAddModalMode(mode, prefillWordA) {
+      addModalMode = mode === "single" ? "single" : "compare";
+      var btnComp = document.getElementById("btnTabCompareMode");
+      var btnSing = document.getElementById("btnTabSingleMode");
+      var zoneComp = document.getElementById("compareBuilderZone");
+      var zoneSing = document.getElementById("singleBuilderZone");
+      var lblSub = document.getElementById("labelAddSubHint");
+      var pyInp = document.getElementById("addWordPinyin");
+
+      if (addModalMode === "compare") {
+        btnComp.classList.add("active");
+        btnSing.classList.remove("active");
+        zoneComp.classList.remove("hidden");
+        zoneSing.classList.add("hidden");
+        lblSub.textContent = "背面速记短签（正面隐藏）";
+        pyInp.placeholder = "如：压制过程 vs 迫使停止";
+        if (prefillWordA) {
+          document.getElementById("inputCompareWordA").value = prefillWordA;
+          document.getElementById("inputCompareWordB").value = "";
+        }
+      } else {
+        btnSing.classList.add("active");
+        btnComp.classList.remove("active");
+        zoneSing.classList.remove("hidden");
+        zoneComp.classList.add("hidden");
+        lblSub.textContent = "拼音（选填）";
+        pyInp.placeholder = "例如：bù kān zhī lùn";
+      }
+      document.getElementById("addWordError").classList.add("hidden");
+    }
+
+    function openAddWordModal(mode, prefillWordA) {
+      var mWrap = document.getElementById("modalAddWord");
+      mWrap.classList.remove("hidden");
+      var mCard = mWrap.querySelector(".modal-scroll-card");
+      if (mCard) mCard.scrollTop = 0;
+      switchAddModalMode(mode || "compare", prefillWordA || "");
+      if (window.innerWidth >= 768) {
+        setTimeout(function () {
+          if (addModalMode === "compare") {
+            var inpA = document.getElementById("inputCompareWordA");
+            var inpB = document.getElementById("inputCompareWordB");
+            if (prefillWordA && inpB) inpB.focus();
+            else if (inpA) inpA.focus();
+          } else {
+            var tInp = document.getElementById("addWordTitle");
+            if (tInp) tInp.focus();
+          }
+        }, 40);
+      }
+    }
+
     function closeAddModal() {
       document.getElementById("modalAddWord").classList.add("hidden");
       document.getElementById("addWordError").classList.add("hidden");
     }
+
     document.getElementById("btnQuickAddOpen").addEventListener("click", function () {
-      document.getElementById("modalAddWord").classList.remove("hidden");
+      openAddWordModal("compare", "");
+    });
+    var homeCompBtn = document.getElementById("btnHomeOpenCompareBuilder");
+    if (homeCompBtn) {
+      homeCompBtn.addEventListener("click", function () {
+        openAddWordModal("compare", "");
+      });
+    }
+    document.getElementById("btnTabCompareMode").addEventListener("click", function () {
+      switchAddModalMode("compare", "");
+    });
+    document.getElementById("btnTabSingleMode").addEventListener("click", function () {
+      switchAddModalMode("single", "");
     });
     document.getElementById("btnCloseAddModal").addEventListener("click", closeAddModal);
     document.getElementById("btnCancelAddModal").addEventListener("click", closeAddModal);
-    document.getElementById("btnSaveCustomWord").addEventListener("click", function () {
-      var w = document.getElementById("addWordTitle").value.trim();
+
+    // Smart auto-split on Word A input + live auto-synthesis!
+    var compareDebounceTimer = null;
+    function scheduleAutoCompareGen() {
+      if (compareDebounceTimer) clearTimeout(compareDebounceTimer);
+      compareDebounceTimer = setTimeout(function () {
+        autoSynthesizeComparisonFields(false);
+      }, 90);
+    }
+
+    var isCompareImeComposing = false;
+    function processCompareWordAValue(el) {
+      var raw = el.value;
+      var splitRes = trySmartSplitPairInput(raw);
+      if (splitRes && splitRes[0] && splitRes[1]) {
+        el.value = splitRes[0];
+        var inpB = document.getElementById("inputCompareWordB");
+        if (!inpB.value.trim() || raw.indexOf(inpB.value.trim()) !== -1) {
+          inpB.value = splitRes[1];
+        }
+        autoSynthesizeComparisonFields(true);
+        return;
+      }
+      scheduleAutoCompareGen();
+    }
+
+    var cmpInpA = document.getElementById("inputCompareWordA");
+    var cmpInpB = document.getElementById("inputCompareWordB");
+    cmpInpA.addEventListener("compositionstart", function () { isCompareImeComposing = true; });
+    cmpInpA.addEventListener("compositionend", function (e) {
+      isCompareImeComposing = false;
+      processCompareWordAValue(e.target);
+    });
+    cmpInpA.addEventListener("input", function (e) {
+      if (e.isComposing || isCompareImeComposing) return;
+      processCompareWordAValue(e.target);
+    });
+
+    cmpInpB.addEventListener("compositionstart", function () { isCompareImeComposing = true; });
+    cmpInpB.addEventListener("compositionend", function () {
+      isCompareImeComposing = false;
+      scheduleAutoCompareGen();
+    });
+    cmpInpB.addEventListener("input", function (e) {
+      if (e.isComposing || isCompareImeComposing) return;
+      scheduleAutoCompareGen();
+    });
+
+    document.getElementById("btnSwapCompareWords").addEventListener("click", function () {
+      var inpA = document.getElementById("inputCompareWordA");
+      var inpB = document.getElementById("inputCompareWordB");
+      var tmp = inpA.value;
+      inpA.value = inpB.value;
+      inpB.value = tmp;
+      autoSynthesizeComparisonFields(true);
+    });
+
+    document.getElementById("btnAutoGenCompareNow").addEventListener("click", function () {
+      autoSynthesizeComparisonFields(true);
+    });
+
+    // Also auto-lookup single word if user types a known idiom in Single Mode!
+    document.getElementById("addWordTitle").addEventListener("input", function (e) {
+      if (addModalMode !== "single") return;
+      var sw = e.target.value.trim();
+      var k = lookupSingleWordKnowledge(sw);
+      if (k) {
+        if (!document.getElementById("addWordMeaning").value.trim()) {
+          document.getElementById("addWordMeaning").value = k.meaning || "";
+        }
+        if (!document.getElementById("addWordTrap").value.trim() && k.trap) {
+          document.getElementById("addWordTrap").value = k.trap;
+        }
+        if (k.sentiment) {
+          document.getElementById("addWordSentiment").value = k.sentiment;
+        }
+      }
+    });
+
+    function saveCustomEntryCore(startImmediateSession) {
+      var w = "";
+      if (addModalMode === "compare") {
+        var rawA = document.getElementById("inputCompareWordA").value.trim();
+        var rawB = document.getElementById("inputCompareWordB").value.trim();
+        if (rawA && !rawB) {
+          var sp = trySmartSplitPairInput(rawA);
+          if (sp) {
+            rawA = sp[0];
+            rawB = sp[1];
+            document.getElementById("inputCompareWordA").value = rawA;
+            document.getElementById("inputCompareWordB").value = rawB;
+          }
+        }
+        if (!rawA || !rawB || rawA === rawB) {
+          document.getElementById("addWordError").textContent = rawA && rawA === rawB
+            ? "请输入两个不同的词语进行对比。"
+            : "请输入两个需要对比的词语（如：遏制 与 遏止）。";
+          document.getElementById("addWordError").classList.remove("hidden");
+          return;
+        }
+        if (!document.getElementById("addWordMeaning").value.trim() || !document.getElementById("addWordTrap").value.trim()) {
+          autoSynthesizeComparisonFields(true);
+        }
+        w = rawA + " vs " + rawB;
+      } else {
+        w = document.getElementById("addWordTitle").value.trim();
+      }
+
       var cat = document.getElementById("addWordCat").value;
       var sent = document.getElementById("addWordSentiment").value || "中性";
       var py = document.getElementById("addWordPinyin").value.trim();
@@ -13388,24 +13900,38 @@
       var mn = document.getElementById("addWordMeaning").value.trim();
       var us = document.getElementById("addWordUsage").value.trim();
       if (!w || !tr || !mn) {
+        document.getElementById("addWordError").textContent = "请填写词条名称、常见误用点与准确本义。";
         document.getElementById("addWordError").classList.remove("hidden");
         return;
       }
-      var newEntry = {
-        id: "cust_" + Date.now(),
-        word: w,
-        pinyin: py || "自定义收录",
-        cat: cat,
-        sentiment: sent,
-        sentimentNote: sent === "褒贬对比" ? "褒贬两用/对比" : sent,
-        tag: "个人易错积累",
-        trap: tr,
-        meaning: mn,
-        usage: us || "个人刷题积累词条",
-        src: ""
-      };
-      state.customWords.unshift(newEntry);
+
+      // Check if already in customWords -> update in place; otherwise unshift to top of deck!
+      var targetEntry = null;
+      for (var c = 0; c < state.customWords.length; c++) {
+        if (state.customWords[c] && state.customWords[c].word === w) {
+          targetEntry = state.customWords[c];
+          break;
+        }
+      }
+      if (!targetEntry) {
+        targetEntry = { id: "cust_" + Date.now() };
+        state.customWords.unshift(targetEntry);
+      }
+      targetEntry.word = w;
+      targetEntry.pinyin = py || (addModalMode === "compare" ? "" : "自定义收录");
+      targetEntry.cat = cat;
+      targetEntry.sentiment = sent;
+      targetEntry.sentimentNote = sent === "褒贬对比" ? "褒贬两用/对比" : sent;
+      targetEntry.tag = addModalMode === "compare" ? "自组双词对比" : "个人易错积累";
+      targetEntry.trap = tr;
+      targetEntry.meaning = mn;
+      targetEntry.usage = us || "个人刷题对比积累";
+      targetEntry.src = "";
+      delete state.dismissed[targetEntry.id];
+
       saveState();
+      document.getElementById("inputCompareWordA").value = "";
+      document.getElementById("inputCompareWordB").value = "";
       document.getElementById("addWordTitle").value = "";
       document.getElementById("addWordPinyin").value = "";
       document.getElementById("addWordTrap").value = "";
@@ -13413,7 +13939,34 @@
       document.getElementById("addWordUsage").value = "";
       closeAddModal();
       refreshAllViews();
-      showToast("已加入自定义易错词「" + w + "」");
+
+      if (startImmediateSession) {
+        // Put the newly created pair right at the front of an active study session so user can test/memorize immediately!
+        startStudySession(cat, false);
+        var existIdx = -1;
+        for (var q = 0; q < sessionQueue.length; q++) {
+          if (sessionQueue[q] && sessionQueue[q].id === targetEntry.id) { existIdx = q; break; }
+        }
+        if (existIdx > 0) {
+          sessionQueue.splice(existIdx, 1);
+          sessionQueue.unshift(targetEntry);
+        } else if (existIdx === -1) {
+          sessionQueue.unshift(targetEntry);
+          sessionTargetTotal = sessionQueue.length;
+        }
+        sessionIndex = 0;
+        renderCurrentCard();
+        showToast("已加入背词库并直接开启「" + w + "」背诵");
+      } else {
+        showToast("已将对比组「" + w + "」加入背词库");
+      }
+    }
+
+    document.getElementById("btnSaveCustomWord").addEventListener("click", function () {
+      saveCustomEntryCore(false);
+    });
+    document.getElementById("btnSaveAndReviewToday").addEventListener("click", function () {
+      saveCustomEntryCore(true);
     });
 
     // Export / Import / Reset
@@ -14613,7 +15166,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=33", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=35", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
