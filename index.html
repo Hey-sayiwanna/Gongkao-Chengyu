@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=31" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=31" />
+  <link rel="manifest" href="./manifest.json?v=33" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=33" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -11873,7 +11873,12 @@
       }
       if (viewName === "library") renderLibraryList();
       if (viewName === "test") renderTestHub();
-      if (viewName === "home") renderHomeStats();
+      if (viewName === "home") {
+        renderHomeStats();
+        if (typeof maybeAutoPromptYesterdayReview === "function") {
+          maybeAutoPromptYesterdayReview();
+        }
+      }
       if (viewName === "sync" && typeof renderGistSyncPanel === "function") renderGistSyncPanel();
     }
 
@@ -12095,12 +12100,36 @@
       document.getElementById("cardTagBadge").textContent = item.tag || "高频易错";
       var wStr = String(item.word || "").trim();
       var fMeta = renderHeroWordFlat(document.getElementById("cardWordTitleFront"), wStr, true);
-      var basePy = String(item.pinyin || "");
+      var basePy = String(item.pinyin || "").trim();
       var fullSubPy = fMeta.parenHint ? (basePy ? basePy + " · " + fMeta.parenHint : fMeta.parenHint) : basePy;
+      // 正面提问页严禁剧透底下的中文辨析提示（如「用人 vs 用物」「观察粗略 vs 印象不深」）：仅纯拉丁拼音在正面显示，中文辨析一律点开背面才展示！
+      var isComparisonOrChineseHint = (
+        item.cat === "confusable_words" ||
+        wStr.indexOf(" vs ") !== -1 ||
+        wStr.indexOf(" / ") !== -1 ||
+        /[一-鿿]/.test(basePy)
+      );
       var pyFrontEl = document.getElementById("cardPinyinFront");
-      if (pyFrontEl) { pyFrontEl.textContent = fullSubPy; }
+      if (pyFrontEl) {
+        if (!basePy || isComparisonOrChineseHint) {
+          pyFrontEl.textContent = "";
+          pyFrontEl.classList.add("hidden");
+        } else {
+          pyFrontEl.textContent = basePy;
+          pyFrontEl.classList.remove("hidden");
+        }
+      }
       var bMeta = renderHeroWordFlat(document.getElementById("cardWordTitle"), wStr, false);
-      document.getElementById("cardPinyin").textContent = fullSubPy;
+      var pyBackEl = document.getElementById("cardPinyin");
+      if (pyBackEl) {
+        if (fullSubPy) {
+          pyBackEl.textContent = fullSubPy;
+          pyBackEl.classList.remove("hidden");
+        } else {
+          pyBackEl.textContent = "";
+          pyBackEl.classList.add("hidden");
+        }
+      }
       var useVert = bMeta.useVertPill;
 
       // 竖直胶囊完全不占用纵向高度！所有卡片均拥有充裕纵向空间，四处间距严格相等（9px / 7.5px / 6px）
@@ -14066,6 +14095,9 @@
       saveState();
       refreshAllViews();
       closeStudySettingsModal();
+      if (popupOn && currentView === "home") {
+        maybeAutoPromptYesterdayReview();
+      }
       showToast("✓ 设置已保存：新词 " + nv + " · 复习 " + rv + " · 每日弹窗" + (popupOn ? "已开启" : "已关闭"));
     });
 
@@ -14535,9 +14567,22 @@
         silentlyEnsureFullSearchDict();
       }
     });
-    // iOS 主屏幕驻留后台跨过凌晨 05:00 唤醒时，自动刷新待复习计数与今日提醒弹窗（无需杀后台重开）
+    // 驻留后台唤醒或前台跨过北京时间凌晨 05:00:00 时，精准刷新待复习计数与每日智能复习弹窗（无需杀后台或手动刷新）
     (function () {
       var lastActiveStudyDayKey = formatLocalDateKey();
+      var nextRolloverTimer = null;
+
+      function scheduleExactNext0500Timer() {
+        if (nextRolloverTimer) clearTimeout(nextRolloverTimer);
+        var shiftedMs = getNowMs() + BJT_0500_SHIFT_MS;
+        var dayMod = ((shiftedMs % 86400000) + 86400000) % 86400000;
+        var msUntilNext0500 = (86400000 - dayMod) + 80;
+        nextRolloverTimer = setTimeout(function () {
+          checkStudyDayRolloverOnWake();
+          scheduleExactNext0500Timer();
+        }, Math.min(msUntilNext0500, 2147483000));
+      }
+
       function checkStudyDayRolloverOnWake() {
         var nowKey = formatLocalDateKey();
         if (nowKey !== lastActiveStudyDayKey) {
@@ -14546,23 +14591,29 @@
           if (currentView === "home") {
             maybeAutoPromptYesterdayReview();
           }
+          scheduleExactNext0500Timer();
         } else if (currentView === "home") {
           refreshAllViews();
           maybeAutoPromptYesterdayReview();
         }
       }
+
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") {
           checkStudyDayRolloverOnWake();
+          scheduleExactNext0500Timer();
         }
       });
       window.addEventListener("pageshow", checkStudyDayRolloverOnWake);
       window.addEventListener("focus", checkStudyDayRolloverOnWake);
+      setInterval(checkStudyDayRolloverOnWake, 30000);
+      scheduleExactNext0500Timer();
       window.__checkStudyDayRolloverOnWake = checkStudyDayRolloverOnWake;
+      window.__scheduleExactNext0500Timer = scheduleExactNext0500Timer;
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=31", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=33", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
