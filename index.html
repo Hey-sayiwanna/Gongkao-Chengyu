@@ -22,6 +22,13 @@
         if (mt) mt.setAttribute("content", bgHex);
       } catch (e) {}
       try {
+        // 苹果设备（iPhone / iPad）标记：首帧之前就挂上，避免「Hello」下面那行小字先出来再消失
+        var uaStr = String(navigator.userAgent || "");
+        if (!/Android/i.test(uaStr) && (/iPad|iPhone|iPod/.test(uaStr) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))) {
+          document.documentElement.classList.add("ios-device");
+        }
+      } catch (e) {}
+      try {
         var probe = document.createElement("div");
         probe.style.cssText = "position:absolute;visibility:hidden;font-size:16px;line-height:1;width:0;height:0;pointer-events:none;";
         document.documentElement.appendChild(probe);
@@ -34,8 +41,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=46" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=46" />
+  <link rel="manifest" href="./manifest.json?v=47" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=47" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -944,29 +951,108 @@
     }
 
     /* ==================== v41 苹果端背词页沉浸版式（仅 body.in-session-lock 生效 · 安卓端 0 改动） ==================== */
-    /* 1. 苹果端背词页（v46）：顶部用回首页的「Hello, 同学 + 月亮 / 添词 / 云同步」，收起搜索条与底部导航；
-       Hello 栏与「返回 · 进度 · 收藏 · 剔除」由 setIosSessionTopRow 临时放进回弹滚动层，整页一起回弹，不再只有卡片在动 */
+    /* 0. 苹果设备（iPhone / iPad）：首页与背词页的「Hello, 同学」下面那行小字去掉，标题与右侧按钮垂直居中（安卓不变） */
+    html.ios-device #appHeaderSubtitle {
+      display: none !important;
+    }
+
+    /* 1. 苹果端背词页（v47）：背词页盖在首页上面，顶部是首页顶栏的同款副本（Hello + 月亮 / 添词 / 云同步）+「返回 · 进度 · 收藏 · 剔除」，
+       与卡片同在一个回弹滚动层里整页一起动；整页又放在原生横向滚动容器里，右滑 1:1 跟手、露出底下的首页 */
     :root {
       --session-safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    body.ios-session .bottom-float-nav,
-    body.ios-session #globalSearchWrap {
-      display: none !important;
+    #sessionShellGutter,
+    #sessionShellScrim,
+    #sessionHeaderMirror {
+      display: none;
     }
-    body.in-session-lock:not(.search-open) #sessionBounceScroller {
+    body.ios-session #view-session:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      touch-action: pan-x pan-y;
+      background: transparent;
+      gap: 0 !important;
+    }
+    body.ios-session #view-session::-webkit-scrollbar {
+      display: none;
+    }
+    body.ios-session #sessionShellGutter {
+      display: block;
+      flex: 0 0 100%;
+      height: 100%;
+    }
+    body.ios-session #sessionShellPage {
+      flex: 0 0 100%;
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f2f4f8;
+      background-image: radial-gradient(circle at 15% 10%, #e0e7ff 0%, #f3f4f8 42%, #fdf2f8 100%);
+      box-shadow: -14px 0 36px rgba(15, 23, 42, 0.16);
+    }
+    html[data-theme="dark"] body.ios-session #sessionShellPage {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 45%),
+        radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 46%),
+        radial-gradient(circle at 50% 94%, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0) 50%),
+        linear-gradient(180deg, #090d16 0%, #0f172a 54%, #0b1120 100%);
+      box-shadow: -14px 0 36px rgba(0, 0, 0, 0.55);
+    }
+    body.ios-session #sessionShellScrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      background: rgba(15, 23, 42, 0.26);
+      pointer-events: none;
+      will-change: opacity;
+    }
+    html[data-theme="dark"] body.ios-session #sessionShellScrim {
+      background: rgba(0, 0, 0, 0.48);
+    }
+    body.ios-session #sessionBounceScroller {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
       top: 0 !important;
       bottom: 0 !important;
+      touch-action: pan-x pan-y !important;
     }
-    body.in-session-lock:not(.search-open) #sessionBounceInner {
-      padding: 12px 16px max(14px, var(--session-safe-bottom));
+    body.ios-session {
+      touch-action: auto !important;
+    }
+    body.ios-session #sessionHeaderMirror {
+      display: flex;
+    }
+    body.ios-session #sessionBounceInner {
+      padding: 12px 16px max(14px, var(--session-safe-bottom)) !important;
     }
     @media (min-width: 640px) {
-      body.in-session-lock:not(.search-open) #sessionBounceInner {
-        padding-top: 24px;
+      body.ios-session #sessionBounceInner {
+        padding-top: 24px !important;
       }
     }
     body.ios-session #sessionBounceInner > .session-top-bar {
       margin-bottom: 10px;
+    }
+    /* 滑动 / 收尾动画时，页内毛玻璃先换实色：边移动边实时模糊最吃性能 */
+    #view-session.swiping #sessionShellPage :is(.glass-card, .theme-icon-btn) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    #view-session.swiping #sessionShellPage .glass-card {
+      background: rgba(255, 255, 255, 0.94) !important;
+    }
+    html[data-theme="dark"] #view-session.swiping #sessionShellPage .glass-card {
+      background: rgba(23, 32, 51, 0.96) !important;
     }
     /* 剔除用浅色毛玻璃胶囊，与收藏同款（选择器 3 个 id + 类名，压过全局深色 .bg-slate-800 覆盖规则） */
     body.ios-session #appMainShell #view-session #btnSessionDismiss.btn-tap {
@@ -1097,55 +1183,6 @@
       gap: 12px !important;
       padding-top: 14px !important;
     }
-
-    /* ==================== v44 苹果端背词页侧滑返回（左右用力划都能返回，划不够距离自动弹回） ==================== */
-    #sessionSwipeBackHint {
-      display: none;
-    }
-    body.in-session-lock #sessionSwipeBackHint {
-      display: flex;
-      position: fixed;
-      top: 50%;
-      left: 12px;
-      z-index: 45;
-      width: 44px;
-      height: 44px;
-      margin-top: -22px;
-      border-radius: 999px;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.92);
-      color: #334155;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.22);
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.6);
-    }
-    body.in-session-lock #sessionSwipeBackHint.from-right {
-      left: auto;
-      right: 12px;
-    }
-    body.in-session-lock #sessionSwipeBackHint.armed {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-    html[data-theme="dark"] body.in-session-lock #sessionSwipeBackHint {
-      background: rgba(30, 41, 59, 0.94);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.24);
-    }
-    html[data-theme="dark"] body.in-session-lock #sessionSwipeBackHint.armed {
-      background: #e2e8f0;
-      color: #0f172a;
-      border-color: #e2e8f0;
-    }
-    body.session-swiping #sessionBounceInner :is(.glass-card, .theme-icon-btn),
-    body.session-swiping #sessionCardBox {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -1157,7 +1194,7 @@
     <header class="flex items-center justify-between gap-2.5 mb-2.5 sm:mb-4 shrink-0">
       <div class="min-w-0">
         <h1 class="text-[22px] sm:text-3xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap">Hello, 同学</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">只刷高频核心词 · 秒查全词典 · 艾宾浩斯排期</p>
+        <p id="appHeaderSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">只刷高频核心词 · 秒查全词典 · 艾宾浩斯排期</p>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btnThemeToggle" type="button" class="btn-tap theme-icon-btn shrink-0" title="切换浅色 / 深色夜间模式" aria-label="切换浅色或深色模式">
@@ -1435,6 +1472,8 @@
     </main>
 
     <!-- ACTIVE STUDY / REVIEW FLASHCARD SESSION -->
+    <!-- 右滑返回时首页上面那层压暗（必须在背词页外面，否则会盖在背词页上） -->
+    <div id="sessionShellScrim" aria-hidden="true"></div>
     <section id="view-session" class="hidden gap-2.5">
       <div class="session-top-bar shrink-0">
         <div class="session-top-left flex items-center shrink-0">
@@ -1453,10 +1492,9 @@
         </div>
       </div>
 
-      <div id="sessionSwipeBackHint" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
-      </div>
-
+      <!-- v47 苹果端右滑返回（同 Dramov）：整个背词页是一个原生横向滚动容器 [左边透明空白][背词页]，底下就是首页 -->
+      <div id="sessionShellGutter" aria-hidden="true"></div>
+      <div id="sessionShellPage">
       <!-- Native iOS UIScrollView +1px Rubber-Band Scroller -->
       <div id="sessionBounceScroller">
         <div id="sessionBounceInner">
@@ -1578,6 +1616,7 @@
           </div>
         </div>
       </div>
+      </div><!-- /#sessionShellPage -->
     </section>
 
     <!-- VIEW 2: TEST (测试与错题本) -->
@@ -12154,27 +12193,64 @@
       }
     }
 
-    var iosTopRowHomes = null;
+    // v47：背词页顶部放首页顶栏的「同款副本」，真的顶栏留在底下的首页里（右滑露出首页时位置完全重合）；
+    // 副本上的按钮点了就转给真按钮，真顶栏任何变化（云同步状态、深浅色图标）立刻同步到副本
+    var sessionTopBarHome = null;
+    var headerMirrorObserver = null;
+    function rebuildHeaderMirror() {
+      var real = document.querySelector("#appMainShell > header");
+      var mirror = document.getElementById("sessionHeaderMirror");
+      if (!real || !mirror) return;
+      var copy = real.cloneNode(true);
+      // 副本保留同样的 id，这样按 id 写的样式（云同步各状态配色、图标尺寸）完全一致；
+      // 真顶栏在文档里排在前面，getElementById 拿到的始终是真按钮
+      var withId = copy.querySelectorAll("[id]");
+      for (var i = 0; i < withId.length; i++) {
+        withId[i].setAttribute("data-proxy-id", withId[i].id);
+      }
+      mirror.className = real.className;
+      mirror.innerHTML = copy.innerHTML;
+    }
+    function setupHeaderMirror(on) {
+      var inner = document.getElementById("sessionBounceInner");
+      var mirror = document.getElementById("sessionHeaderMirror");
+      if (on) {
+        if (!mirror && inner) {
+          mirror = document.createElement("header");
+          mirror.id = "sessionHeaderMirror";
+          mirror.addEventListener("click", function (e) {
+            var hit = e.target.closest("[data-proxy-id]");
+            if (!hit) return;
+            var realEl = document.querySelector("#appMainShell > header #" + hit.getAttribute("data-proxy-id"));
+            if (realEl && typeof realEl.click === "function") realEl.click();
+          });
+          inner.insertBefore(mirror, inner.firstChild);
+        }
+        rebuildHeaderMirror();
+        var real = document.querySelector("#appMainShell > header");
+        if (real && typeof MutationObserver !== "undefined" && !headerMirrorObserver) {
+          headerMirrorObserver = new MutationObserver(rebuildHeaderMirror);
+          headerMirrorObserver.observe(real, { subtree: true, childList: true, attributes: true, characterData: true });
+        }
+      } else if (headerMirrorObserver) {
+        headerMirrorObserver.disconnect();
+        headerMirrorObserver = null;
+      }
+    }
     function moveIosSessionChrome(on) {
-      var header = document.querySelector("#appMainShell > header") || (iosTopRowHomes && iosTopRowHomes[0].el);
       var topBar = document.querySelector("#view-session .session-top-bar");
       var inner = document.getElementById("sessionBounceInner");
-      if (!header || !topBar || !inner) return;
-      if (!iosTopRowHomes) {
-        iosTopRowHomes = [];
-        [header, topBar].forEach(function (el) {
-          var mark = document.createComment("home-of-" + (el.id || el.className.split(" ")[0] || el.tagName));
-          el.parentNode.insertBefore(mark, el);
-          iosTopRowHomes.push({ el: el, mark: mark });
-        });
+      if (!topBar || !inner) return;
+      if (!sessionTopBarHome) {
+        sessionTopBarHome = document.createComment("home-of-session-top-bar");
+        topBar.parentNode.insertBefore(sessionTopBarHome, topBar);
       }
+      setupHeaderMirror(on);
       if (on) {
-        inner.insertBefore(topBar, inner.firstChild);
-        inner.insertBefore(header, topBar);
-      } else {
-        iosTopRowHomes.forEach(function (h) {
-          if (h.mark.parentNode) h.mark.parentNode.insertBefore(h.el, h.mark);
-        });
+        var mirror = document.getElementById("sessionHeaderMirror");
+        inner.insertBefore(topBar, mirror ? mirror.nextSibling : inner.firstChild);
+      } else if (sessionTopBarHome.parentNode) {
+        sessionTopBarHome.parentNode.insertBefore(topBar, sessionTopBarHome);
       }
     }
 
@@ -12183,6 +12259,27 @@
       if (bodyEl.classList.contains("ios-session") === !!on) return;
       moveIosSessionChrome(!!on);
       bodyEl.classList.toggle("ios-session", !!on);
+      var view = document.getElementById("view-session");
+      var homeView = document.getElementById("view-home");
+      if (on) {
+        // 首页留在底下（右滑时露出来），背词页横向滚到「页面」那一格
+        if (homeView && homeView.classList.contains("hidden")) {
+          homeView.classList.remove("hidden");
+          if (typeof renderHomeStats === "function") renderHomeStats();
+        }
+        if (view) {
+          view.classList.remove("swiping");
+          view.style.transform = "";
+          view.style.transition = "";
+          view.style.overflowX = "";
+          view.scrollLeft = view.scrollWidth;
+        }
+        var scrim = document.getElementById("sessionShellScrim");
+        if (scrim) {
+          scrim.style.transition = "";
+          scrim.style.opacity = "";
+        }
+      }
     }
 
     function syncSessionBounceHeight() {
@@ -12198,6 +12295,11 @@
         setIosSessionTopRow(false);
       } else if (!document.body.classList.contains("search-open")) {
         setIosSessionTopRow(shouldUseIosSingleScreenLock());
+        var homeUnder = document.getElementById("view-home");
+        if (document.body.classList.contains("ios-session") && homeUnder && homeUnder.classList.contains("hidden")) {
+          homeUnder.classList.remove("hidden");
+          if (typeof renderHomeStats === "function") renderHomeStats();
+        }
       }
 
       if (currentView !== "session" || document.body.classList.contains("search-open")) {
@@ -12327,16 +12429,25 @@
       if (isSess) {
         var scEl = document.getElementById("sessionBounceScroller");
         if (scEl) scEl.scrollTop = 0;
+        var parkShell = function () {
+          var vs = document.getElementById("view-session");
+          if (vs && document.body.classList.contains("ios-session") && !vs.classList.contains("swiping")) {
+            vs.scrollLeft = vs.scrollWidth;
+          }
+        };
         syncSessionBounceHeight();
         syncPillToStageTextCenter();
+        parkShell();
         requestAnimationFrame(function () {
           syncSessionBounceHeight();
           syncPillToStageTextCenter();
+          parkShell();
         });
         setTimeout(function () {
           if (currentView === "session") {
             syncSessionBounceHeight();
             syncPillToStageTextCenter();
+            parkShell();
           }
         }, 60);
       } else {
@@ -13668,111 +13779,160 @@
       switchView("home");
     });
 
-    // v44 苹果端背词页侧滑返回：必须明显横向、划得够远（约屏宽 36%）或快速用力一甩才返回，轻碰 / 上下滑都不会触发
-    (function attachSessionSwipeBack() {
-      var scroller = document.getElementById("sessionBounceScroller");
-      var hint = document.getElementById("sessionSwipeBackHint");
-      if (!scroller || !hint) return;
-      var startX = 0, startY = 0, lastX = 0, lastT = 0, velX = 0;
-      var tracking = false, locked = false, dir = 0, committing = false;
-
-      function threshold() {
-        return Math.max(120, window.innerWidth * 0.36);
+    // v47 苹果端右滑返回（照搬 Dramov 的做法）：拖动时完全交给系统原生横向滚动，1:1 跟手、120Hz；
+    // 松手后自己判断：拖过约 1/3 屏宽，或明显横着往右甩，才继续滑走回首页；否则弹回。轻碰、上下滑不会触发。
+    (function attachNativeSessionSwipeBack() {
+      var shell = document.getElementById("view-session");
+      var scrim = document.getElementById("sessionShellScrim");
+      if (!shell || !scrim) return;
+      var raf = 0, touching = false, closing = false;
+      var samples = [], touchPts = [], touchStartPt = null, idleTimer = null;
+      function active() {
+        return currentView === "session" && document.body.classList.contains("ios-session") && !closing;
       }
-      function resetVisual(animate) {
-        scroller.style.transition = animate ? "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-        scroller.style.transform = "";
-        hint.style.opacity = "";
-        hint.style.transform = "";
-        hint.classList.remove("armed");
-        document.body.classList.remove("session-swiping");
-        if (animate) {
-          setTimeout(function () {
-            if (!locked) scroller.style.transition = "";
-          }, 220);
-        } else {
-          scroller.style.transition = "";
-        }
+      function width() {
+        return shell.clientWidth || window.innerWidth || 1;
       }
-      function paint(dx) {
-        var p = Math.min(1, Math.abs(dx) / threshold());
-        scroller.style.transform = "translate3d(" + Math.round(dx * 0.88) + "px,0,0)";
-        hint.classList.toggle("from-right", dir < 0);
-        hint.style.opacity = String(Math.min(1, p * 1.3));
-        hint.style.transform = "scale(" + (0.6 + 0.4 * p).toFixed(3) + ")";
-        hint.classList.toggle("armed", p >= 1);
-      }
-
-      scroller.addEventListener("touchstart", function (e) {
-        tracking = false;
-        locked = false;
-        if (committing || currentView !== "session") return;
-        if (!document.body.classList.contains("in-session-lock")) return;
-        if (!e.touches || e.touches.length !== 1) return;
-        var t = e.touches[0];
-        startX = lastX = t.clientX;
-        startY = t.clientY;
-        lastT = e.timeStamp || Date.now();
-        velX = 0;
-        dir = 0;
-        tracking = true;
-      }, { passive: true });
-
-      scroller.addEventListener("touchmove", function (e) {
-        if (!tracking || !e.touches || e.touches.length !== 1) return;
-        var t = e.touches[0];
-        var dx = t.clientX - startX;
-        var dy = t.clientY - startY;
-        if (!locked) {
-          if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return;
-          if (Math.abs(dx) > Math.abs(dy) * 1.6 && Math.abs(dx) >= 14) {
-            locked = true;
-            dir = dx > 0 ? 1 : -1;
-            document.body.classList.add("session-swiping");
-            scroller.style.transition = "none";
-          } else {
-            tracking = false;
-            return;
-          }
-        }
-        if (e.cancelable) e.preventDefault();
-        var now = e.timeStamp || Date.now();
-        var dt = Math.max(1, now - lastT);
-        velX = velX * 0.4 + ((t.clientX - lastX) / dt) * 0.6;
-        lastX = t.clientX;
-        lastT = now;
-        var dirDx = dir > 0 ? Math.max(0, dx) : Math.min(0, dx);
-        paint(dirDx);
-      }, { passive: false });
-
-      function finish() {
-        if (!tracking) return;
-        tracking = false;
-        if (!locked) return;
-        locked = false;
-        var dx = lastX - startX;
-        var dist = dir > 0 ? dx : -dx;
-        var speed = dir > 0 ? velX : -velX;
-        var go = dist >= threshold() || (dist >= 72 && speed >= 0.7);
-        if (!go) {
-          resetVisual(true);
+      function onScroll() {
+        raf = 0;
+        if (!active()) return;
+        var x = shell.scrollLeft;
+        var W = width();
+        samples.push([performance.now(), x]);
+        if (samples.length > 8) samples.shift();
+        if (x <= 1) {
+          closing = true;
+          finishBack(0);
           return;
         }
-        committing = true;
-        scroller.style.transition = "transform 0.16s ease-out";
-        scroller.style.transform = "translate3d(" + (dir > 0 ? window.innerWidth : -window.innerWidth) + "px,0,0)";
-        setTimeout(function () {
-          resetVisual(false);
-          committing = false;
-          if (currentView === "session") switchView("home");
-        }, 160);
+        scrim.style.opacity = x >= W - 1 ? "" : String(Math.max(0, Math.min(1, x / W)));
+        shell.classList.toggle("swiping", x < W - 1);
+        clearTimeout(idleTimer);
+        if (!touching) idleTimer = setTimeout(settle, 120);
       }
-      scroller.addEventListener("touchend", finish, { passive: true });
-      scroller.addEventListener("touchcancel", function () {
-        tracking = false;
-        locked = false;
-        resetVisual(true);
+      function scrollVelocity() {
+        var now = performance.now();
+        var recent = samples.filter(function (p) { return now - p[0] < 120; });
+        if (recent.length < 2) return 0;
+        var a = recent[0], b = recent[recent.length - 1];
+        return (a[1] - b[1]) / Math.max(1, b[0] - a[0]);
+      }
+      function fingerVelocity() {
+        var now = performance.now();
+        var tp = touchPts.filter(function (p) { return now - p[0] < 120; });
+        if (tp.length < 2) return 0;
+        var a = tp[0], b = tp[tp.length - 1];
+        return (b[1] - a[1]) / Math.max(1, b[0] - a[0]);
+      }
+      // 收尾：把「滚动位置」换成同样位移的 transform，再从这里接着滑出去；起步速度接上手指松开时的速度
+      function finishBack(v) {
+        closing = true;
+        var W = width();
+        var x = shell.scrollLeft;
+        var off = Math.max(0, W - x);
+        var dist = Math.max(1, x);
+        shell.style.overflowX = "hidden";
+        shell.style.transition = "none";
+        shell.scrollLeft = W;
+        shell.style.transform = "translate3d(" + off + "px,0,0)";
+        void shell.offsetWidth;
+        var ms, ease;
+        if (v > 0.15) {
+          ms = Math.min(460, Math.max(220, (3.6 * dist) / v));
+          ease = "cubic-bezier(0.25, 0.9, 0.35, 1)";
+        } else {
+          ms = Math.min(420, Math.max(260, dist * 1.1));
+          ease = "cubic-bezier(0.4, 0, 0.2, 1)";
+        }
+        if (x <= 1) ms = 0;
+        shell.classList.add("swiping");
+        shell.style.transition = ms ? ("transform " + ms + "ms " + ease) : "none";
+        shell.style.transform = "translate3d(" + W + "px,0,0)";
+        scrim.style.transition = ms ? ("opacity " + ms + "ms " + ease) : "none";
+        scrim.style.opacity = "0";
+        setTimeout(function () {
+          // 动画完全结束后再切页面（首页本来就在底下，切过去画面不变）
+          switchView("home");
+          shell.style.transition = "none";
+          shell.style.transform = "";
+          shell.style.overflowX = "";
+          shell.classList.remove("swiping");
+          scrim.style.transition = "";
+          scrim.style.opacity = "";
+          closing = false;
+        }, ms + 20);
+        samples = [];
+        touchPts = [];
+      }
+      function settle() {
+        if (!active()) return;
+        var W = width();
+        var x = shell.scrollLeft;
+        if (x >= W - 1) return;
+        var prog = 1 - x / W;
+        var v = scrollVelocity();
+        shell.style.overflowX = "hidden";
+        if (prog > 0.33 || (v > 0.6 && prog > 0.12)) {
+          finishBack(v);
+        } else {
+          var off = W - x;
+          shell.scrollLeft = W;
+          shell.style.transition = "none";
+          shell.style.transform = "translate3d(" + off + "px,0,0)";
+          void shell.offsetWidth;
+          shell.style.transition = "transform 0.36s cubic-bezier(0.3, 0.1, 0.2, 1)";
+          shell.style.transform = "";
+          scrim.style.transition = "opacity 0.36s cubic-bezier(0.3, 0.1, 0.2, 1)";
+          scrim.style.opacity = "";
+          setTimeout(function () {
+            shell.style.transition = "";
+            shell.style.overflowX = "";
+            scrim.style.transition = "";
+            shell.classList.remove("swiping");
+          }, 340);
+        }
+        samples = [];
+        touchPts = [];
+      }
+      shell.addEventListener("touchstart", function (e) {
+        if (!active()) return;
+        touching = true;
+        samples = [];
+        touchPts = [];
+        touchStartPt = e.touches && e.touches[0] ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+        clearTimeout(idleTimer);
       }, { passive: true });
+      shell.addEventListener("touchmove", function (e) {
+        if (!touching || !e.touches || !e.touches[0]) return;
+        touchPts.push([performance.now(), e.touches[0].clientX, e.touches[0].clientY]);
+        if (touchPts.length > 8) touchPts.shift();
+      }, { passive: true });
+      function onEnd() {
+        if (!touching) return;
+        touching = false;
+        if (!active()) return;
+        var W = width();
+        var x = shell.scrollLeft;
+        var v = fingerVelocity();
+        var last = touchPts[touchPts.length - 1];
+        var totDx = touchStartPt && last ? last[1] - touchStartPt[0] : 0;
+        var totDy = touchStartPt && last ? last[2] - touchStartPt[1] : 0;
+        // 只有「明显横着往右用力甩」才算：横向至少 60px、几乎不带竖向、速度够快
+        var clearFlick = v > 0.6 && totDx > 60 && Math.abs(totDy) < totDx * 0.6 && x < W - 1;
+        if (clearFlick) {
+          finishBack(v);
+          return;
+        }
+        if (x < W - 1) settle();
+      }
+      shell.addEventListener("touchend", onEnd, { passive: true });
+      shell.addEventListener("touchcancel", onEnd, { passive: true });
+      shell.addEventListener("scroll", function () {
+        if (!raf) raf = requestAnimationFrame(onScroll);
+      }, { passive: true });
+      window.addEventListener("resize", function () {
+        if (active() && !touching) shell.scrollLeft = shell.scrollWidth;
+      });
     })();
 
     document.getElementById("btnToggleFrontSentiment").addEventListener("click", function () {
@@ -16254,7 +16414,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=46", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=47", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
