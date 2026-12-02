@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=59" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=59" />
+  <link rel="manifest" href="./manifest.json?v=60" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=60" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -1247,7 +1247,7 @@
       }
     }
 
-    /* v58：词头大一号（只放大单个成语；对比词保持原来的自动大小），正面「先在脑中回想」提示框去掉，背面提示条上移 */
+    /* v58：词头大一号（只放大单个成语；对比词保持原来的自动大小），背面提示条上移 */
     body.ios-session #cardWordTitleFront.text-\[32px\] {
       font-size: 38px;
     }
@@ -1260,8 +1260,17 @@
         font-size: 42px;
       }
     }
+    /* v60：「先在脑中回想」框加回来（不要艾宾浩斯那行），比 v58 效果图里缩小的版本稍大；
+       框和按钮之间留出一条提示的位置，「已纠偏」提示居中落在这里，上下各约 27px，不挡框也不挡按钮 */
     body.ios-session #cardFrontContextBox {
-      display: none !important;
+      padding: 16px 18px !important;
+      margin-bottom: 54px;
+    }
+    body.ios-session #cardFrontContextBox > p:last-child {
+      display: none;
+    }
+    body.ios-session #cardFrontContextText {
+      font-size: 14px;
     }
     body.ios-session #cardRatingBar {
       gap: 20px !important;
@@ -16537,7 +16546,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=59", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=60", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
