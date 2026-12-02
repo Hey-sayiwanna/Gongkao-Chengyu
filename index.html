@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=39" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=39" />
+  <link rel="manifest" href="./manifest.json?v=40" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=40" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -919,27 +919,28 @@
       color: #ffffff !important;
     }
 
-    /* ==================== v39 仅苹果端背词背面底部按键 52px（两边均不描边不锁边 · 纯平干净 · 安卓端 0 改动） ==================== */
+    /* ==================== v40 仅苹果端背词背面底部按键定稿 54px（粉键细粉描边 · 黑键纯平零描边 · 安卓端 0 改动） ==================== */
     body.in-session-lock #btnRegretWrong,
     body.in-session-lock #btnNextCardAfterRate {
-      min-height: 52px !important;
-      height: 52px !important;
+      min-height: 54px !important;
+      height: 54px !important;
       box-sizing: border-box !important;
-      border-radius: 16px !important;
-      border: none !important;
+      border-radius: 16.5px !important;
       box-shadow: none !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
     }
     body.in-session-lock #btnRegretWrong {
-      font-size: 13.8px !important;
+      font-size: 14px !important;
+      border: 1px solid rgba(244, 63, 94, 0.28) !important;
     }
     body.in-session-lock #btnRegretWrong.hidden {
       display: none !important;
     }
     body.in-session-lock #btnNextCardAfterRate {
-      font-size: 14.5px !important;
+      font-size: 14.8px !important;
+      border: none !important;
     }
   </style>
 </head>
@@ -15885,7 +15886,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=39", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=40", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
