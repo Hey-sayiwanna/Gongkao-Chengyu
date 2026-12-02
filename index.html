@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=36" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=36" />
+  <link rel="manifest" href="./manifest.json?v=37" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=37" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -155,12 +155,7 @@
     }
 
     /* 窄屏与安卓大字体自适应防护（<=380px 顶栏/底栏绝不折行挤压） */
-    @media (max-width: 380px) {
-      header h1 {
-        font-size: 20px !important;
-      }
-      #btnQuickAddOpen,
-      #btnCloudSyncTop svg {
+    #btnCloudSyncTop svg {
       width: 14px !important;
       height: 14px !important;
       flex-shrink: 0 !important;
@@ -180,7 +175,13 @@
     #topGistSpinIcon {
       animation: kgSpin360 0.85s linear infinite;
     }
-    #btnCloudSyncTop {
+
+    @media (max-width: 380px) {
+      header h1 {
+        font-size: 20px !important;
+      }
+      #btnQuickAddOpen,
+      #btnCloudSyncTop {
         padding: 6px 9px !important;
         font-size: 11.5px !important;
       }
@@ -916,6 +917,26 @@
     html[data-theme="dark"] #btnGistSmartSync {
       background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
       color: #ffffff !important;
+    }
+
+    /* ==================== v37 仅苹果端背词背面底部按键加高至 56px（三框维持原版自适应，安卓端 0 改动） ==================== */
+    body.in-session-lock #btnRegretWrong,
+    body.in-session-lock #btnNextCardAfterRate {
+      min-height: 56px !important;
+      height: 56px !important;
+      border-radius: 16.5px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    body.in-session-lock #btnRegretWrong {
+      font-size: 14px !important;
+    }
+    body.in-session-lock #btnRegretWrong.hidden {
+      display: none !important;
+    }
+    body.in-session-lock #btnNextCardAfterRate {
+      font-size: 14.8px !important;
     }
   </style>
 </head>
@@ -15861,7 +15882,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=36", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=37", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
