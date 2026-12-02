@@ -1,12 +1,12 @@
-const CACHE_NAME = "gongkao-idiom-pwa-v41";
+const CACHE_NAME = "gongkao-idiom-pwa-v52";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=41",
-  "./apple-touch-icon.png?v=41",
-  "./icon-192.png?v=41",
-  "./icon-512.png?v=41",
-  "./icon-maskable-512.png?v=41",
+  "./manifest.json?v=52",
+  "./apple-touch-icon.png?v=52",
+  "./icon-192.png?v=52",
+  "./icon-512.png?v=52",
+  "./icon-maskable-512.png?v=52",
   "https://cdn.tailwindcss.com/3.4.17"
 ];
 

@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=41" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=41" />
+  <link rel="manifest" href="./manifest.json?v=52" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=52" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -919,7 +919,7 @@
       color: #ffffff !important;
     }
 
-    /* ==================== v40 仅苹果端背词背面底部按键定稿 54px（粉键细粉描边 · 黑键纯平零描边 · 安卓端 0 改动） ==================== */
+    /* ==================== 仅苹果端背词背面底部按键 54px（v43 起粉键、黑键都纯平无描边 · 安卓端 0 改动） ==================== */
     body.in-session-lock #btnRegretWrong,
     body.in-session-lock #btnNextCardAfterRate {
       min-height: 54px !important;
@@ -933,7 +933,7 @@
     }
     body.in-session-lock #btnRegretWrong {
       font-size: 14px !important;
-      border: 1px solid rgba(244, 63, 94, 0.28) !important;
+      border: none !important;
     }
     body.in-session-lock #btnRegretWrong.hidden {
       display: none !important;
@@ -943,319 +943,312 @@
       border: none !important;
     }
 
-    /* ==================== v41 苹果端沉浸式背词界面（对齐录屏设计 · 零动画无副作用 · 安卓端 0 改动） ==================== */
-    .ios-session-only {
-      display: none !important;
+    /* ==================== v41 苹果端背词页沉浸版式（仅 body.in-session-lock 生效 · 安卓端 0 改动） ==================== */
+    /* 1. 苹果端背词页（v50）：背词页盖在首页上面（首页本身保持原样）；顶部是整条搜索 +「返回 · 剔除 · 收藏 ｜ 进度 ｜ 月亮 · 云同步」，
+       与卡片同在一个回弹滚动层里整页一起动；整页又放在原生横向滚动容器里，右滑 1:1 跟手、露出底下的首页 */
+    :root {
+      --session-safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .ios-fav-star-svg {
+    #sessionShellGutter,
+    #sessionSearchWrap {
       display: none;
     }
-    body.ios-in-session #appMainShell > header {
-      display: none !important;
+    body.ios-session #view-session:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      touch-action: auto !important;
+      background: transparent;
+      gap: 0 !important;
+      /* v51：两格之间用系统原生吸附，松手后滑走还是弹回、速度和曲线全部交给 iOS，代码不接管任何动画 */
+      scroll-snap-type: x mandatory;
+      transform: translate3d(0, 0, 0);
+      contain: layout style paint;
     }
-    body.ios-in-session .bottom-float-nav {
-      display: none !important;
+    body.ios-session #view-session::-webkit-scrollbar {
+      display: none;
     }
-    body.ios-in-session #appMainShell {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+    /* 左边那格透明空白：右滑时露出底下首页，压暗也画在这一格里（不用全屏固定遮罩，免得 iOS 拿它的灰色去染状态栏） */
+    body.ios-session #sessionShellGutter {
+      display: block;
+      flex: 0 0 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      background: rgba(15, 23, 42, 0.26);
+      opacity: 0;
+      will-change: opacity;
     }
-    body.ios-in-session #globalSearchWrap {
+    html[data-theme="dark"] body.ios-session #sessionShellGutter {
+      background: rgba(0, 0, 0, 0.48);
+    }
+    body.ios-session #sessionShellPage {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f2f4f8;
+      background-image: radial-gradient(circle at 15% 10%, #e0e7ff 0%, #f3f4f8 42%, #fdf2f8 100%);
+      box-shadow: -14px 0 36px rgba(15, 23, 42, 0.16);
+    }
+    html[data-theme="dark"] body.ios-session #sessionShellPage {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0) 45%),
+        radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 46%),
+        radial-gradient(circle at 50% 94%, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0) 50%),
+        linear-gradient(180deg, #090d16 0%, #0f172a 54%, #0b1120 100%);
+      box-shadow: -14px 0 36px rgba(0, 0, 0, 0.55);
+    }
+    body.ios-session #sessionBounceScroller {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      overflow-x: hidden !important;
+      touch-action: auto !important;
+    }
+    /* 整条触摸链上都不能有 touch-action 限制（原来 body / 滚动层写的 pan-y 会让 iOS 不把横向拖动交给外层原生滚动） */
+    html:has(body.ios-session),
+    body.ios-session,
+    body.ios-session #appMainShell {
+      touch-action: auto !important;
+    }
+    body.ios-session #sessionBounceInner {
+      padding: 8px 16px max(14px, var(--session-safe-bottom)) !important;
+    }
+    @media (min-width: 640px) {
+      body.ios-session #sessionBounceInner {
+        padding-top: 16px !important;
+      }
+    }
+    /* 第一条：整条搜索框 */
+    body.ios-session #sessionSearchWrap {
+      display: block;
+      margin-bottom: 10px;
+    }
+    body.ios-session #sessionSearchInput {
+      height: 36px;
+      padding: 0 52px 0 34px !important;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+    body.ios-session #sessionSearchInput:placeholder-shown {
+      padding-right: 12px !important;
+    }
+    body.ios-session #sessionSearchInput::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      display: none;
+    }
+    html[data-theme="dark"] #sessionSearchInput {
+      background: rgba(23, 32, 51, 0.84) !important;
+      color: #f1f5f9 !important;
+    }
+    body.ios-session #sessionSearchWrap > svg {
+      top: 10px;
+      left: 12px;
+    }
+    body.ios-session #btnSessionSearchClear {
+      top: 6px;
+      right: 7px;
+    }
+    body.ios-session #sessionBounceInner > #searchResultsPanel {
       margin-bottom: 10px !important;
     }
-    body.ios-in-session #globalSearchInput {
-      height: 38px !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-      padding-left: 36px !important;
-      border-radius: 9999px !important;
-      font-size: 13.5px !important;
+    /* 第二条：「← 返回 · ⚡ 剔除 · ☆」｜ 进度 ｜「月亮 · 云同步」，统一 32px 胶囊 */
+    body.ios-session #sessionBounceInner > .session-top-bar {
+      margin-bottom: 10px;
+      grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+      column-gap: 8px;
     }
-    body.ios-in-session #globalSearchWrap > svg {
-      top: 50% !important;
-      left: 13px !important;
-      transform: translateY(-50%) !important;
+    body.ios-session #view-session .session-top-left,
+    body.ios-session #view-session .session-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px !important;
     }
-    body.ios-in-session #btnClearSearch {
-      top: 50% !important;
-      transform: translateY(-50%) !important;
-    }
-
-    /* 背词顶栏六合一胶条：[← 返回] [⚡ 剔除] [☆]   0 / 20   [🌙] [☁️ 待上传 ●] */
-    body.ios-in-session #view-session:not(.hidden) > .session-top-bar {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 6.5px !important;
-    }
-    body.ios-in-session .ios-session-only:not(.hidden) {
-      display: inline-flex !important;
-    }
-    body.ios-in-session #btnExitSession {
-      order: 1;
+    body.ios-session #view-session :is(#btnExitSession, #btnSessionDismiss, #btnSessionFav, #btnCloudSyncTop) {
       height: 32px !important;
-      padding: 0 12px !important;
-      border-radius: 9999px !important;
-      font-size: 12px !important;
-      font-weight: 700 !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-    body.ios-in-session .session-top-right {
-      display: contents !important;
-    }
-    body.ios-in-session #btnSessionDismiss:not(.hidden) {
-      order: 2;
-      height: 32px !important;
-      padding: 0 12px !important;
-      border-radius: 9999px !important;
-      background: rgba(255, 255, 255, 0.86) !important;
-      color: #1e293b !important;
-      border: 1px solid rgba(255, 255, 255, 0.94) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 6px 18px -4px rgba(15, 23, 42, 0.06) !important;
-      font-size: 12px !important;
-      font-weight: 700 !important;
+      min-height: 32px !important;
+      padding: 0 11px !important;
+      border-radius: 999px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
+      font-size: 12px !important;
     }
-    html[data-theme="dark"] body.ios-in-session #btnSessionDismiss {
-      background: rgba(23, 32, 51, 0.84) !important;
-      color: #e2e8f0 !important;
-      border-color: rgba(148, 163, 184, 0.22) !important;
-      box-shadow: 0 6px 18px -4px rgba(2, 6, 23, 0.45) !important;
+    body.ios-session #view-session #btnSessionFav {
+      width: 32px !important;
+      padding: 0 !important;
     }
-    body.ios-in-session #btnSessionFav:not(.hidden) {
-      order: 3;
+    body.ios-session #view-session #btnSessionFav .fav-txt {
+      display: none;
+    }
+    body.ios-session #view-session #btnSessionFav .fav-ico {
+      font-size: 15px;
+      line-height: 1;
+    }
+    body.ios-session #view-session #btnThemeToggle {
       width: 32px !important;
       height: 32px !important;
-      padding: 0 !important;
-      border-radius: 9999px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      flex-shrink: 0 !important;
     }
-    body.ios-in-session #btnSessionFav .non-ios-fav-label {
-      display: none !important;
+    body.ios-session #sessionProgressText {
+      font-size: 14.5px !important;
     }
-    body.ios-in-session #btnSessionFav .ios-fav-star-svg {
-      display: block !important;
-      width: 15px !important;
-      height: 15px !important;
-    }
-    body.ios-in-session #btnSessionFav[data-fav="1"] {
-      background: rgba(254, 243, 199, 0.92) !important;
-      border-color: rgba(245, 158, 11, 0.45) !important;
-      color: #d97706 !important;
-    }
-    html[data-theme="dark"] body.ios-in-session #btnSessionFav[data-fav="1"] {
-      background: rgba(245, 158, 11, 0.20) !important;
-      border-color: rgba(251, 191, 36, 0.42) !important;
-      color: #fbbf24 !important;
-    }
-    body.ios-in-session #sessionProgressText {
-      order: 4;
-      flex: 1 1 auto !important;
-      text-align: center !important;
-      font-size: 14px !important;
-      font-weight: 800 !important;
-      min-width: 38px !important;
-    }
-    body.ios-in-session #btnSessionTheme {
-      order: 5;
-      width: 32px !important;
-      height: 32px !important;
-      border-radius: 9999px !important;
-      padding: 0 !important;
-      align-items: center !important;
-      justify-content: center !important;
-      flex-shrink: 0 !important;
-    }
-    body.ios-in-session #btnSessionCloudSync {
-      order: 6;
-      height: 32px !important;
-      padding: 0 10.5px !important;
-      border-radius: 9999px !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      align-items: center !important;
-      gap: 5px !important;
-      flex-shrink: 0 !important;
-    }
-    body.ios-in-session #btnSessionCloudSync svg {
-      width: 13.5px !important;
-      height: 13.5px !important;
-      flex-shrink: 0 !important;
-    }
-    body.ios-in-session #btnSessionCloudSync .hidden {
-      display: none !important;
-    }
-    body.ios-in-session #sessionGistSyncedDot {
-      width: 7.5px;
-      height: 7.5px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-    #sessionGistSpinIcon {
-      animation: kgSpin360 0.85s linear infinite;
-    }
-    #btnSessionCloudSync[data-sync-state="synced"] { color: #334155 !important; }
-    #btnSessionCloudSync[data-sync-state="local_dirty"] {
-      background: rgba(254, 243, 199, 0.92) !important;
-      border-color: rgba(245, 158, 11, 0.52) !important;
-      color: #b45309 !important;
-    }
-    #btnSessionCloudSync[data-sync-state="cloud_newer"] {
-      background: rgba(255, 228, 230, 0.94) !important;
-      border-color: rgba(244, 63, 94, 0.54) !important;
-      color: #be123c !important;
-    }
-    #btnSessionCloudSync[data-sync-state="syncing"] {
-      background: rgba(238, 242, 255, 0.94) !important;
-      border-color: rgba(99, 102, 241, 0.45) !important;
-      color: #4338ca !important;
-    }
-    #btnSessionCloudSync[data-sync-state="error"] {
-      background: rgba(254, 226, 226, 0.92) !important;
-      border-color: rgba(239, 68, 68, 0.48) !important;
-      color: #b91c1c !important;
-    }
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="unconfigured"],
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="ready"] { color: #a5b4fc !important; }
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="synced"] { color: #cbd5e1 !important; }
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="local_dirty"] {
-      background: rgba(245, 158, 11, 0.18) !important;
-      border-color: rgba(251, 191, 36, 0.45) !important;
-      color: #fcd34d !important;
-    }
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="cloud_newer"] {
-      background: rgba(244, 63, 94, 0.22) !important;
-      border-color: rgba(251, 113, 133, 0.48) !important;
-      color: #fda4af !important;
-    }
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="syncing"] {
-      background: rgba(99, 102, 241, 0.22) !important;
-      border-color: rgba(129, 140, 248, 0.45) !important;
-      color: #c7d2fe !important;
-    }
-    html[data-theme="dark"] #btnSessionCloudSync[data-sync-state="error"] {
-      background: rgba(239, 68, 68, 0.20) !important;
-      border-color: rgba(248, 113, 113, 0.45) !important;
-      color: #fca5a5 !important;
-    }
-
-    @media (max-width: 382px) {
-      body.ios-in-session #view-session > .session-top-bar {
-        gap: 4.5px !important;
+    @media (max-width: 380px) {
+      body.ios-session #sessionBounceInner > .session-top-bar {
+        column-gap: 5px;
       }
-      body.ios-in-session #btnExitSession,
-      body.ios-in-session #btnSessionDismiss {
-        padding: 0 9.5px !important;
-        font-size: 11.5px !important;
+      body.ios-session #view-session .session-top-left,
+      body.ios-session #view-session .session-top-right {
+        gap: 5px !important;
       }
-      body.ios-in-session #btnSessionCloudSync {
-        padding: 0 8.5px !important;
-        font-size: 11.5px !important;
+      body.ios-session #view-session :is(#btnExitSession, #btnSessionDismiss, #btnCloudSyncTop) {
+        padding: 0 9px !important;
       }
-      body.ios-in-session #btnSessionFav,
-      body.ios-in-session #btnSessionTheme {
-        width: 30px !important;
-        height: 30px !important;
+      body.ios-session #sessionProgressText {
+        font-size: 13.5px !important;
       }
     }
-
-    /* 沉浸式单屏大白卡（底边直达系统安全区上方，无底栏遮挡） */
-    body.in-session-lock:not(.search-open) #sessionBounceScroller {
-      bottom: max(16px, env(safe-area-inset-bottom, 20px)) !important;
+    /* 背词页里不做实时毛玻璃：背后只是静态渐变，看起来一样；整页跟手移动时省掉每一帧的模糊计算 */
+    body.ios-session #sessionShellPage :is(.glass-card, .theme-icon-btn, #btnSessionDismiss) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
     }
-    body.in-session-lock:not(.search-open) #sessionBounceInner {
-      padding: 10px 16px 6px !important;
+    /* 剔除用浅色毛玻璃胶囊，与收藏同款（选择器 3 个 id + 类名，压过全局深色 .bg-slate-800 覆盖规则） */
+    body.ios-session #appMainShell #view-session #btnSessionDismiss.btn-tap {
+      background: rgba(255, 255, 255, 0.82) !important;
+      color: #334155 !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 30px -6px rgba(15, 23, 42, 0.065) !important;
+    }
+    html[data-theme="dark"] body.ios-session #appMainShell #view-session #btnSessionDismiss.btn-tap {
+      background: rgba(23, 32, 51, 0.78) !important;
+      color: #cbd5e1 !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      box-shadow: none !important;
     }
     body.in-session-lock #sessionCardBox {
-      padding: 18px 18px 20px !important;
-      border-radius: 28px !important;
+      padding: 16px 16px 16px !important;
+      border-radius: 28px;
     }
 
-    /* 正面排版（1:1 复刻录屏：主词居中大留白，提示灰框与三色大按钮稳居底部） */
-    body.in-session-lock #cardFrontPrompt {
-      gap: 24px !important;
-      padding-bottom: 2px !important;
-    }
-    body.in-session-lock #cardFrontPrompt > div:first-child {
-      justify-content: space-between !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-    }
-    body.in-session-lock #frontWordZoneRel:not(.hidden) {
-      flex: 1 1 auto !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-    body.in-session-lock #cardWordTitleFront {
-      font-size: 34px !important;
-    }
-    body.in-session-lock #cardFrontContextBox {
-      flex: 0 0 auto !important;
-      padding: 18px 16px !important;
-      border-radius: 18px !important;
-    }
-    body.in-session-lock #cardFrontPrompt > .equal-gap-stack {
-      gap: 14px !important;
-      padding-top: 0 !important;
-    }
-    body.in-session-lock #cardThreeChoiceBar > button:not(.hidden) {
-      min-height: 64px !important;
-      border-radius: 18px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    /* 背面排版（词头舒展居中 + 三解析框精紧不虚胖 + 适中匀称卡距 + 54px 粉细描边/黑纯平底键） */
-    body.in-session-lock #cardBackDetail:not(.hidden) {
-      flex: 1 1 auto !important;
-      display: flex !important;
-      flex-direction: column !important;
+    /* 2. 背面：多出来的高度分给「词头区」和「解析与操作键之间」，三个色块按内容自然高度、等距排列，不再虚胖 */
+    body.in-session-lock #cardBackDetail {
+      justify-content: flex-start !important;
     }
     body.in-session-lock #backTopWordZone {
-      flex: 1 1 auto !important;
-      padding-top: 14px !important;
+      flex: 3 0 auto !important;
+      min-height: 100px;
+      max-height: 40vh;
+      padding-top: 10px !important;
       padding-bottom: 14px !important;
     }
-    body.in-session-lock #cardWordTitle {
-      font-size: 33px !important;
-    }
-    body.in-session-lock #cardBackBottomStack:not(.hidden) {
-      flex: 0 0 auto !important;
+    body.in-session-lock #cardBackBottomStack {
+      flex: 1 0 auto !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 18px !important;
+      gap: 0 !important;
     }
-    body.in-session-lock #cardBackScrollArea:not(.hidden),
-    body.in-session-lock #cardRatingBar:not(.hidden) {
-      display: contents !important;
+    body.in-session-lock #cardBackScrollArea {
+      flex: 0 0 auto !important;
+      gap: 12px !important;
     }
     body.in-session-lock #cardBackScrollArea > .back-exp-card {
       flex: 0 0 auto !important;
-      padding: 10px 14.5px !important;
-      border-radius: 16.5px !important;
+      justify-content: flex-start !important;
+      padding: 13px 16px 14px !important;
     }
-    body.in-session-lock #cardBackScrollArea > .back-exp-card > div:first-child {
-      margin-bottom: 2.5px !important;
+    body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child {
+      margin-bottom: 4px !important;
     }
-    body.in-session-lock #cardTrapText,
-    body.in-session-lock #cardMeaningText,
-    body.in-session-lock #cardUsageText {
+    body.in-session-lock #cardBackScrollArea :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+      font-size: 13.5px !important;
+      line-height: 1.56 !important;
+    }
+    /* 长解析词条自动收紧一档（沿用 renderCurrentCard 的字数分档类名），超长仍可在卡片内顺滑微滚，绝不裁字 */
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight {
+      gap: 10px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight > .back-exp-card {
+      padding: 12px 16px 13px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
       font-size: 13px !important;
-      line-height: 1.44 !important;
+      line-height: 1.5 !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra {
+      gap: 8px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra > .back-exp-card {
+      padding: 11px 15px 12px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+      font-size: 12.5px !important;
+      line-height: 1.46 !important;
+    }
+    body.in-session-lock #cardRatingBar {
+      margin-top: auto !important;
+      padding-top: 16px !important;
+      gap: 10px !important;
+    }
+    body.in-session-lock #cardBottomActionRow {
+      gap: 10px !important;
     }
 
-    /* 底栏隐藏时底部轻提示定位在安全区上方，不悬空也不压按钮 */
-    body.ios-in-session #appToast {
-      bottom: max(22px, calc(env(safe-area-inset-bottom, 16px) + 10px));
+    /* iPad 等宽屏：解析正文与色块内边距放大一档，避免大屏上字小、留白空 */
+    @media (min-width: 640px) {
+      body.in-session-lock #cardBackScrollArea > .back-exp-card,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight > .back-exp-card,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra > .back-exp-card {
+        padding: 17px 22px 18px !important;
+      }
+      body.in-session-lock #cardBackScrollArea,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra {
+        gap: 16px !important;
+      }
+      body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child > span:first-child,
+      body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child:not(:has(*)) {
+        font-size: 14px !important;
+      }
+      body.in-session-lock #cardBackScrollArea :is(#cardTrapText, #cardMeaningText, #cardUsageText),
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight :is(#cardTrapText, #cardMeaningText, #cardUsageText),
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+        font-size: 16px !important;
+        line-height: 1.62 !important;
+      }
+      body.in-session-lock #sessionCardBox {
+        padding: 22px 24px 22px !important;
+      }
+    }
+
+    /* 3. 正面：词头在上半屏舒展居中，提示框与三键贴底，节奏与背面一致 */
+    body.in-session-lock #cardFrontPrompt {
+      padding-top: 6px !important;
+    }
+    body.in-session-lock #cardFrontPrompt > .flex-1 {
+      justify-content: center !important;
+      gap: 0 !important;
+    }
+    body.in-session-lock #frontWordZoneRel {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-bottom: 8px;
+    }
+    body.in-session-lock #cardFrontPrompt > .equal-gap-stack {
+      gap: 12px !important;
+      padding-top: 14px !important;
     }
   </style>
 </head>
@@ -1295,6 +1288,23 @@
         </button>
       </div>
     </header>
+    <script>
+      // v51 打开软件时右上角云同步胶囊先画成上次的状态（待上传 / 已同步 …），不再先出默认「云同步」再变色闪一下
+      (function () {
+        try {
+          var c = JSON.parse(localStorage.getItem("bubei_top_sync_cache_v1") || "null");
+          if (!c || !c.code || c.code === "syncing") return;
+          var b = document.getElementById("btnCloudSyncTop");
+          if (!b) return;
+          b.setAttribute("data-sync-state", c.code);
+          if (c.title) b.title = c.title;
+          var l = document.getElementById("topGistSyncLabel");
+          if (l && c.text) l.textContent = c.text;
+          var d = document.getElementById("topGistSyncedDot");
+          if (d && c.dot) d.className = c.dot;
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Global Search Bar -->
     <div id="globalSearchWrap" class="relative mb-2.5 sm:mb-4 shrink-0">
@@ -1548,45 +1558,37 @@
     <!-- ACTIVE STUDY / REVIEW FLASHCARD SESSION -->
     <section id="view-session" class="hidden gap-2.5">
       <div class="session-top-bar shrink-0">
-        <button id="btnExitSession" type="button" class="session-top-left btn-tap glass-card px-3 py-1.5 text-xs font-semibold text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
-          <span>← 返回</span>
-        </button>
+        <div class="session-top-left flex items-center shrink-0">
+          <button id="btnExitSession" type="button" class="btn-tap glass-card px-3 py-1.5 text-xs font-semibold text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
+            <span>← 返回</span>
+          </button>
+        </div>
         <div id="sessionProgressText" class="session-top-center text-sm font-extrabold text-slate-700 tabular-nums whitespace-nowrap">0 / 20</div>
         <div class="session-top-right shrink-0">
-          <button id="btnSessionFav" type="button" data-fav="0" class="btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap" title="加入或取消重点收藏" aria-label="收藏词条">
-            <svg class="ios-fav-star-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-            </svg>
-            <span class="non-ios-fav-label">☆ 收藏</span>
+          <button id="btnSessionFav" type="button" class="btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap" title="加入或取消重点收藏">
+            <span class="fav-ico">☆</span><span class="fav-txt"> 收藏</span>
           </button>
           <button id="btnSessionDismiss" type="button" class="btn-tap px-3 py-1.5 rounded-full bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 whitespace-nowrap" title="快捷键 X：太简单，永久剔除">
             ⚡ 剔除
           </button>
         </div>
-        <button id="btnSessionTheme" type="button" class="ios-session-only btn-tap theme-icon-btn shrink-0" title="切换浅色 / 深色夜间模式" aria-label="切换浅色或深色模式">
-          <svg id="iconSessionMoon" width="15" height="15" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <svg id="iconSessionSun" width="15" height="15" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <button id="btnSessionCloudSync" type="button" data-sync-state="unconfigured" class="ios-session-only btn-tap glass-card text-xs font-semibold text-indigo-700 whitespace-nowrap shrink-0" title="点一下自动判断本机与云端新旧并一键同步">
-          <svg id="sessionGistCloudIcon" width="13.5" height="13.5" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
-          </svg>
-          <svg id="sessionGistSpinIcon" width="13.5" height="13.5" class="hidden w-3.5 h-3.5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-          </svg>
-          <span id="sessionGistSyncLabel">云同步</span>
-          <span id="sessionGistSyncedDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shadow-sm shrink-0"></span>
-        </button>
       </div>
 
+      <!-- v47 苹果端右滑返回（同 Dramov）：整个背词页是一个原生横向滚动容器 [左边透明空白][背词页]，底下就是首页 -->
+      <div id="sessionShellGutter" aria-hidden="true"></div>
+      <div id="sessionShellPage">
       <!-- Native iOS UIScrollView +1px Rubber-Band Scroller -->
       <div id="sessionBounceScroller">
         <div id="sessionBounceInner">
+          <!-- v49 苹果端背词页顶部搜索条（输入转给全局搜索；结果面板临时搬到这条下面） -->
+          <div id="sessionSearchWrap" class="relative">
+            <input id="sessionSearchInput" type="search" autocomplete="off" placeholder="搜索成语、拼音首字母" class="w-full glass-card px-4 py-2.5 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+            <svg class="w-4 h-4 text-slate-400 absolute pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <button id="btnSessionSearchClear" type="button" class="hidden absolute text-xs px-2 py-1 rounded-full bg-slate-200/80 text-slate-600">清除</button>
+          </div>
           <!-- Flashcard Box -->
           <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between">
         <!-- 顶部公共两行：分类标签 + 熟悉度条 -->
@@ -1705,6 +1707,7 @@
           </div>
         </div>
       </div>
+      </div><!-- /#sessionShellPage -->
     </section>
 
     <!-- VIEW 2: TEST (测试与错题本) -->
@@ -11980,6 +11983,17 @@
           return;
         }
       }
+      // v41 苹果端背词沉浸版式下没有底部导航，底部是操作键：提示条改挂在顶栏正下方，绝不盖住按钮
+      if (currentView === "session" && document.body.classList.contains("in-session-lock")) {
+        var sTopBar = document.querySelector("#view-session .session-top-bar");
+        var sTopY = sTopBar ? sTopBar.getBoundingClientRect().bottom : 0;
+        if (sTopY > 0) {
+          el.style.bottom = "auto";
+          el.style.top = Math.round(sTopY + 8) + "px";
+          el.style.transform = "translate(-50%, 0)";
+          return;
+        }
+      }
       el.style.top = "auto";
       el.style.bottom = "";
       el.style.transform = "translate(-50%, 0)";
@@ -12270,48 +12284,144 @@
       }
     }
 
-    var DEFAULT_SEARCH_PLACEHOLDER = "全词库搜索成语、拼音首字母、异序词或考点（如：络绎不绝、盲从盲信、lybj、贬义）...";
-    var IOS_SESSION_SEARCH_PLACEHOLDER = "搜索成语、拼音首字母";
-
-    function isIosTallSessionEligible() {
-      var maxScreenH = Math.max(window.innerHeight || 0, (window.screen && window.screen.height) || 0);
-      return isTrueIosTouchWebKit() && maxScreenH >= 740;
+    // v49 苹果端背词页顶部：第一条整条搜索；第二条「返回 · 剔除 · 收藏」｜进度｜「月亮 · 云同步」。
+    // 月亮与云同步是首页顶栏那两个按钮的「同款副本」（真按钮留在底下的首页里，右滑露出首页时不缺东西）：
+    // 副本点了转给真按钮，真按钮任何变化（云同步状态、深浅色图标）立刻同步到副本。
+    var sessionTopBarHome = null;
+    var sessionChromeHomes = null;
+    var headerMirrorObserver = null;
+    var MIRROR_IDS = ["btnThemeToggle", "btnCloudSyncTop"];
+    function rebuildTopRightMirror() {
+      var rightBox = document.querySelector("#view-session .session-top-right");
+      if (!rightBox || !document.body.classList.contains("ios-session")) return;
+      var old = rightBox.querySelectorAll(".ios-mirror-btn");
+      for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      MIRROR_IDS.forEach(function (rid) {
+        var real = document.querySelector("#appMainShell > header #" + rid);
+        if (!real) return;
+        // 副本保留同样的 id：按 id 写的样式（云同步各状态配色、图标尺寸）完全一致；真按钮在文档里排在前面，getElementById 拿到的始终是真按钮
+        var copy = real.cloneNode(true);
+        copy.classList.add("ios-mirror-btn");
+        copy.setAttribute("data-proxy-id", rid);
+        rightBox.appendChild(copy);
+      });
+    }
+    function setupTopRightMirror(on) {
+      var rightBox = document.querySelector("#view-session .session-top-right");
+      if (!rightBox) return;
+      if (!rightBox.getAttribute("data-mirror-bound")) {
+        rightBox.setAttribute("data-mirror-bound", "1");
+        rightBox.addEventListener("click", function (e) {
+          var hit = e.target.closest(".ios-mirror-btn");
+          if (!hit) return;
+          var real = document.querySelector("#appMainShell > header #" + hit.getAttribute("data-proxy-id"));
+          if (real && typeof real.click === "function") real.click();
+        });
+      }
+      if (on) {
+        rebuildTopRightMirror();
+        var header = document.querySelector("#appMainShell > header");
+        if (header && typeof MutationObserver !== "undefined" && !headerMirrorObserver) {
+          headerMirrorObserver = new MutationObserver(rebuildTopRightMirror);
+          headerMirrorObserver.observe(header, { subtree: true, childList: true, attributes: true, characterData: true });
+        }
+      } else {
+        if (headerMirrorObserver) {
+          headerMirrorObserver.disconnect();
+          headerMirrorObserver = null;
+        }
+        var old = rightBox.querySelectorAll(".ios-mirror-btn");
+        for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      }
+    }
+    function moveIosSessionChrome(on) {
+      var topBar = document.querySelector("#view-session .session-top-bar");
+      var inner = document.getElementById("sessionBounceInner");
+      var searchWrap = document.getElementById("sessionSearchWrap");
+      var panel = document.getElementById("searchResultsPanel");
+      var leftBox = document.querySelector("#view-session .session-top-left");
+      var fav = document.getElementById("btnSessionFav");
+      var dismiss = document.getElementById("btnSessionDismiss");
+      if (!topBar || !inner || !searchWrap || !panel || !leftBox || !fav || !dismiss) return;
+      if (!sessionChromeHomes) {
+        sessionChromeHomes = [];
+        [topBar, panel, fav, dismiss].forEach(function (el) {
+          var mark = document.createComment("home-of-" + (el.id || "session-top-bar"));
+          el.parentNode.insertBefore(mark, el);
+          sessionChromeHomes.push({ el: el, mark: mark });
+        });
+      }
+      if (on) {
+        inner.insertBefore(panel, searchWrap.nextSibling);
+        inner.insertBefore(topBar, panel.nextSibling);
+        leftBox.appendChild(dismiss);
+        leftBox.appendChild(fav);
+      } else {
+        sessionChromeHomes.forEach(function (h) {
+          if (h.mark.parentNode) h.mark.parentNode.insertBefore(h.el, h.mark);
+        });
+      }
+      setupTopRightMirror(on);
     }
 
-    function syncIosImmersiveChrome() {
-      var activeIosSess = (currentView === "session") && isIosTallSessionEligible();
-      document.documentElement.classList.toggle("ios-in-session", activeIosSess);
-      document.body.classList.toggle("ios-in-session", activeIosSess);
-      var sInp = document.getElementById("globalSearchInput");
-      if (sInp) {
-        var targetPh = activeIosSess ? IOS_SESSION_SEARCH_PLACEHOLDER : DEFAULT_SEARCH_PLACEHOLDER;
-        if (sInp.getAttribute("placeholder") !== targetPh) {
-          sInp.setAttribute("placeholder", targetPh);
+    function setIosSessionTopRow(on) {
+      var bodyEl = document.body;
+      if (bodyEl.classList.contains("ios-session") === !!on) return;
+      bodyEl.classList.toggle("ios-session", !!on);
+      moveIosSessionChrome(!!on);
+      if (!on) {
+        var sInp = document.getElementById("sessionSearchInput");
+        var sClr = document.getElementById("btnSessionSearchClear");
+        if (sInp) sInp.value = "";
+        if (sClr) sClr.classList.add("hidden");
+      }
+      var view = document.getElementById("view-session");
+      var homeView = document.getElementById("view-home");
+      if (on) {
+        // 首页留在底下（右滑时露出来），背词页横向滚到「页面」那一格
+        if (homeView && homeView.classList.contains("hidden")) {
+          homeView.classList.remove("hidden");
+          if (typeof renderHomeStats === "function") renderHomeStats();
+        }
+        if (view) {
+          view.classList.remove("swiping");
+          view.style.transform = "";
+          view.style.transition = "";
+          view.style.overflowX = "";
+          view.scrollLeft = view.scrollWidth;
+        }
+        var gutterEl = document.getElementById("sessionShellGutter");
+        var pageEl = document.getElementById("sessionShellPage");
+        if (gutterEl) {
+          gutterEl.style.transition = "";
+          gutterEl.style.opacity = "";
+        }
+        if (pageEl) {
+          pageEl.style.transition = "";
+          pageEl.style.transform = "";
         }
       }
     }
 
-    function updateSessionFavBtnVisual(isFav) {
-      var favBtn = document.getElementById("btnSessionFav");
-      if (!favBtn) return;
-      favBtn.setAttribute("data-fav", isFav ? "1" : "0");
-      var lbl = favBtn.querySelector(".non-ios-fav-label");
-      if (lbl) lbl.textContent = isFav ? "★ 已收藏" : "☆ 收藏";
-      var starPoly = favBtn.querySelector(".ios-fav-star-svg polygon");
-      if (starPoly) starPoly.setAttribute("fill", isFav ? "currentColor" : "none");
-      favBtn.className = isFav
-        ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
-        : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap";
-    }
-
     function syncSessionBounceHeight() {
-      syncIosImmersiveChrome();
       var scroller = document.getElementById("sessionBounceScroller");
       var inner = document.getElementById("sessionBounceInner");
       var cardBox = document.getElementById("sessionCardBox");
       var topBar = document.querySelector("#view-session .session-top-bar");
       var navEl = document.querySelector(".bottom-float-nav");
       if (!scroller || !inner || !cardBox) return;
+
+      // v44 苹果端背词页顶部一条（搜索 + 月亮 + 云同步）：打字搜索时保持不动，离开背词页才恢复首页顶栏
+      if (currentView !== "session") {
+        setIosSessionTopRow(false);
+      } else if (!document.body.classList.contains("search-open")) {
+        setIosSessionTopRow(shouldUseIosSingleScreenLock());
+        var homeUnder = document.getElementById("view-home");
+        if (document.body.classList.contains("ios-session") && homeUnder && homeUnder.classList.contains("hidden")) {
+          homeUnder.classList.remove("hidden");
+          if (typeof renderHomeStats === "function") renderHomeStats();
+        }
+      }
 
       if (currentView !== "session" || document.body.classList.contains("search-open")) {
         document.documentElement.classList.remove("in-session-lock");
@@ -12329,7 +12439,9 @@
 
       if (wantIosLock) {
         cardBox.style.minHeight = "";
-        if (topBar) {
+        if (document.body.classList.contains("ios-session")) {
+          if (scroller.style.top !== "0px") scroller.style.top = "0px";
+        } else if (topBar) {
           var tbRect = topBar.getBoundingClientRect();
           if (tbRect.bottom > 0) {
             var nextTop = Math.round(tbRect.bottom) + "px";
@@ -12387,6 +12499,12 @@
       var inp = document.getElementById("globalSearchInput");
       if (clearInputVal && inp) inp.value = "";
       if (clearInputVal && clearBtn) clearBtn.classList.add("hidden");
+      if (clearInputVal) {
+        var sInpC = document.getElementById("sessionSearchInput");
+        var sClrC = document.getElementById("btnSessionSearchClear");
+        if (sInpC) sInpC.value = "";
+        if (sClrC) sClrC.classList.add("hidden");
+      }
       if (panel) panel.classList.add("hidden");
       var wasOpen = document.body.classList.contains("search-open");
       document.documentElement.classList.remove("search-open");
@@ -12438,16 +12556,25 @@
       if (isSess) {
         var scEl = document.getElementById("sessionBounceScroller");
         if (scEl) scEl.scrollTop = 0;
+        var parkShell = function () {
+          var vs = document.getElementById("view-session");
+          if (vs && document.body.classList.contains("ios-session")) {
+            vs.scrollLeft = vs.scrollWidth;
+          }
+        };
         syncSessionBounceHeight();
         syncPillToStageTextCenter();
+        parkShell();
         requestAnimationFrame(function () {
           syncSessionBounceHeight();
           syncPillToStageTextCenter();
+          parkShell();
         });
         setTimeout(function () {
           if (currentView === "session") {
             syncSessionBounceHeight();
             syncPillToStageTextCenter();
+            parkShell();
           }
         }, 60);
       } else {
@@ -12473,6 +12600,14 @@
         }
       }
       if (viewName === "sync" && typeof renderGistSyncPanel === "function") renderGistSyncPanel();
+    }
+
+    // v52：首页数字只在真的变了时才写（切回前台 / 定时刷新时数字没变就完全不动 DOM），
+    // 否则 iOS 会把「正好赶上页面在变」的那一下点击当成悬停，要点第二次才生效
+    function setTextIfChanged(el, txt) {
+      if (!el) return;
+      txt = String(txt);
+      if (el.textContent !== txt) el.textContent = txt;
     }
 
     function renderHomeStats() {
@@ -12520,19 +12655,20 @@
       var core90Unlearned = litUnlearned + emoUnlearned + examCoreUnlearned + potUnlearned;
       var pct = core90Total > 0 ? Math.round((core90Learned / core90Total) * 100) : 0;
 
-      document.getElementById("statTotalLoadedCount").textContent = String(active.length);
+      setTextIfChanged(document.getElementById("statTotalLoadedCount"), String(active.length));
       var searchableCountEl = document.getElementById("statSearchableTotalCount");
       if (searchableCountEl) {
-        searchableCountEl.textContent = String(getAllSearchableWords().length);
+        setTextIfChanged(searchableCountEl, String(getAllSearchableWords().length));
       }
-      document.getElementById("statCore90Unlearned").textContent = String(core90Unlearned);
-      document.getElementById("statCore90ProgressText").textContent =
-        "四字核心词书已学：" + core90Learned + " / " + core90Total + " (" + pct + "%)";
-      document.getElementById("core90ProgressBar").style.width = pct + "%";
-      document.getElementById("statSentimentDistText").textContent =
-        "褒义 " + cntPos + " · 贬义 " + cntNeg + " · 中性/对比 " + cntNeu;
+      setTextIfChanged(document.getElementById("statCore90Unlearned"), String(core90Unlearned));
+      setTextIfChanged(document.getElementById("statCore90ProgressText"),
+        "四字核心词书已学：" + core90Learned + " / " + core90Total + " (" + pct + "%)");
+      var core90Bar = document.getElementById("core90ProgressBar");
+      if (core90Bar && core90Bar.style.width !== pct + "%") core90Bar.style.width = pct + "%";
+      setTextIfChanged(document.getElementById("statSentimentDistText"),
+        "褒义 " + cntPos + " · 贬义 " + cntNeg + " · 中性/对比 " + cntNeu);
 
-      document.getElementById("statClassicalUnlearned").textContent = String(clsUnlearned);
+      setTextIfChanged(document.getElementById("statClassicalUnlearned"), String(clsUnlearned));
 
       var favCount = 0;
       var all = getAllWords();
@@ -12542,18 +12678,18 @@
         else if (state.favorites[all[k].id]) favCount++;
       }
 
-      document.getElementById("statLiteralUnlearned").textContent = String(litUnlearned);
-      document.getElementById("statEmotionUnlearned").textContent = String(emoUnlearned);
-      document.getElementById("statExamCoreUnlearned").textContent = String(examCoreUnlearned);
-      document.getElementById("statPotentialUnlearned").textContent = String(potUnlearned);
-      document.getElementById("statConfusableUnlearned").textContent = String(confUnlearned);
-      document.getElementById("statDueReview").textContent = String(dueCount);
-      document.getElementById("statLearnedTotal").textContent = String(learnedCount);
-      document.getElementById("statFavTotal").textContent = String(favCount);
-      document.getElementById("statDismissedTotal").textContent = String(dismissedCount);
+      setTextIfChanged(document.getElementById("statLiteralUnlearned"), String(litUnlearned));
+      setTextIfChanged(document.getElementById("statEmotionUnlearned"), String(emoUnlearned));
+      setTextIfChanged(document.getElementById("statExamCoreUnlearned"), String(examCoreUnlearned));
+      setTextIfChanged(document.getElementById("statPotentialUnlearned"), String(potUnlearned));
+      setTextIfChanged(document.getElementById("statConfusableUnlearned"), String(confUnlearned));
+      setTextIfChanged(document.getElementById("statDueReview"), String(dueCount));
+      setTextIfChanged(document.getElementById("statLearnedTotal"), String(learnedCount));
+      setTextIfChanged(document.getElementById("statFavTotal"), String(favCount));
+      setTextIfChanged(document.getElementById("statDismissedTotal"), String(dismissedCount));
       var hbBadge = document.getElementById("heroBatchBadge");
       if (hbBadge) {
-        hbBadge.textContent = (state.newBatchSize || 20) + "/" + (state.reviewBatchSize || 20);
+        setTextIfChanged(hbBadge, (state.newBatchSize || 20) + "/" + (state.reviewBatchSize || 20));
       }
     }
 
@@ -12807,7 +12943,12 @@
         srcLink.classList.add("hidden");
       }
 
-      updateSessionFavBtnVisual(!!state.favorites[item.id]);
+      var isFav = !!state.favorites[item.id];
+      var favBtn = document.getElementById("btnSessionFav");
+      favBtn.innerHTML = isFav ? '<span class="fav-ico">★</span><span class="fav-txt"> 已收藏</span>' : '<span class="fav-ico">☆</span><span class="fav-txt"> 收藏</span>';
+      favBtn.className = isFav
+        ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+        : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap";
 
       document.getElementById("cardFrontPrompt").classList.remove("hidden");
       document.getElementById("cardBackDetail").classList.add("hidden");
@@ -13774,6 +13915,32 @@
       switchView("home");
     });
 
+    // v51 苹果端右滑返回：拖动、松手后的滑走 / 弹回全部是系统原生横向滚动 + 原生吸附（和 iOS 自带 App 一样的速度与曲线），
+    // 代码只做两件事：按滑开的比例压暗露出来的首页；整页滑走（滚到最左那格）后切回首页。
+    (function attachNativeSessionSwipeBack() {
+      var shell = document.getElementById("view-session");
+      var gutter = document.getElementById("sessionShellGutter");
+      if (!shell || !gutter) return;
+      var raf = 0, closing = false;
+      function onScroll() {
+        raf = 0;
+        if (closing || currentView !== "session" || !document.body.classList.contains("ios-session")) return;
+        var W = shell.clientWidth || window.innerWidth || 1;
+        var x = shell.scrollLeft;
+        gutter.style.opacity = x >= W - 1 ? "" : String(Math.max(0, Math.min(1, x / W)));
+        if (x <= 1) {
+          // 背词页已经完全滑出屏幕（首页本来就在底下），直接切过去，画面不变
+          closing = true;
+          gutter.style.opacity = "";
+          switchView("home");
+          closing = false;
+        }
+      }
+      shell.addEventListener("scroll", function () {
+        if (!raf) raf = requestAnimationFrame(onScroll);
+      }, { passive: true });
+    })();
+
     document.getElementById("btnToggleFrontSentiment").addEventListener("click", function () {
       state.showFrontSentiment = !state.showFrontSentiment;
       saveState();
@@ -13801,7 +13968,12 @@
       if (state.favorites[item.id]) delete state.favorites[item.id];
       else state.favorites[item.id] = true;
       saveState();
-      updateSessionFavBtnVisual(!!state.favorites[item.id]);
+      var isFavNow = !!state.favorites[item.id];
+      var favBtnEl = document.getElementById("btnSessionFav");
+      favBtnEl.innerHTML = isFavNow ? '<span class="fav-ico">★</span><span class="fav-txt"> 已收藏</span>' : '<span class="fav-ico">☆</span><span class="fav-txt"> 收藏</span>';
+      favBtnEl.className = isFavNow
+        ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+        : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 whitespace-nowrap";
       renderHomeStats();
     });
 
@@ -13843,6 +14015,25 @@
     document.getElementById("globalSearchInput").addEventListener("input", function (e) {
       runGlobalSearch(e.target.value);
     });
+
+    // v49 背词页顶部搜索条：输入转给全局搜索（结果面板已搬到搜索条下面）
+    (function bindSessionSearch() {
+      var sInp = document.getElementById("sessionSearchInput");
+      var sClr = document.getElementById("btnSessionSearchClear");
+      var gInp = document.getElementById("globalSearchInput");
+      if (!sInp || !sClr || !gInp) return;
+      sInp.addEventListener("input", function () {
+        gInp.value = sInp.value;
+        sClr.classList.toggle("hidden", !sInp.value);
+        runGlobalSearch(sInp.value);
+      });
+      sClr.addEventListener("click", function () {
+        sInp.value = "";
+        gInp.value = "";
+        sClr.classList.add("hidden");
+        runGlobalSearch("");
+      });
+    })();
 
     document.getElementById("btnClearSearch").addEventListener("click", function () {
       document.getElementById("globalSearchInput").value = "";
@@ -14922,46 +15113,24 @@
       var cloudIcon = document.getElementById("topGistCloudIcon");
       var spinIcon = document.getElementById("topGistSpinIcon");
       if (topBtn) {
-        topBtn.setAttribute("data-sync-state", stInfo.code);
-        topBtn.disabled = (stInfo.code === "syncing");
-        topBtn.title = stInfo.badgeText;
+        if (topBtn.getAttribute("data-sync-state") !== stInfo.code) topBtn.setAttribute("data-sync-state", stInfo.code);
+        var wantDisabled = (stInfo.code === "syncing");
+        if (topBtn.disabled !== wantDisabled) topBtn.disabled = wantDisabled;
+        if (topBtn.title !== stInfo.badgeText) topBtn.title = stInfo.badgeText;
       }
-      if (topLabel) topLabel.textContent = stInfo.topText;
+      if (topLabel && topLabel.textContent !== stInfo.topText) topLabel.textContent = stInfo.topText;
       if (cloudIcon && spinIcon) {
-        if (stInfo.code === "syncing") {
-          cloudIcon.classList.add("hidden");
-          spinIcon.classList.remove("hidden");
-        } else {
-          cloudIcon.classList.remove("hidden");
-          spinIcon.classList.add("hidden");
-        }
+        var isSyncing = stInfo.code === "syncing";
+        if (cloudIcon.classList.contains("hidden") !== isSyncing) cloudIcon.classList.toggle("hidden", isSyncing);
+        if (spinIcon.classList.contains("hidden") === isSyncing) spinIcon.classList.toggle("hidden", !isSyncing);
       }
-      if (topDot) {
+      if (topDot && topDot.className !== stInfo.dotClass) {
         topDot.className = stInfo.dotClass;
       }
-
-      var sessSyncBtn = document.getElementById("btnSessionCloudSync");
-      var sessSyncLabel = document.getElementById("sessionGistSyncLabel");
-      var sessSyncDot = document.getElementById("sessionGistSyncedDot");
-      var sessCloudIcon = document.getElementById("sessionGistCloudIcon");
-      var sessSpinIcon = document.getElementById("sessionGistSpinIcon");
-      if (sessSyncBtn) {
-        sessSyncBtn.setAttribute("data-sync-state", stInfo.code);
-        sessSyncBtn.disabled = (stInfo.code === "syncing");
-        sessSyncBtn.title = stInfo.badgeText;
-      }
-      if (sessSyncLabel) sessSyncLabel.textContent = stInfo.topText;
-      if (sessCloudIcon && sessSpinIcon) {
-        if (stInfo.code === "syncing") {
-          sessCloudIcon.classList.add("hidden");
-          sessSpinIcon.classList.remove("hidden");
-        } else {
-          sessCloudIcon.classList.remove("hidden");
-          sessSpinIcon.classList.add("hidden");
-        }
-      }
-      if (sessSyncDot) {
-        sessSyncDot.className = stInfo.dotClass;
+      if (stInfo.code !== "syncing") {
+        try {
+          localStorage.setItem("bubei_top_sync_cache_v1", JSON.stringify({ code: stInfo.code, text: stInfo.topText, dot: stInfo.dotClass, title: stInfo.badgeText }));
+        } catch (e) {}
       }
 
       // 2) 更新「桌面与同步」页徽章
@@ -15221,12 +15390,19 @@
     function syncActiveSessionUiSafely() {
       if (currentView === "session" && sessionQueue && sessionQueue[sessionIndex]) {
         var curItem = sessionQueue[sessionIndex];
-        updateSessionFavBtnVisual(!!state.favorites[curItem.id]);
+        var isFavNow = !!state.favorites[curItem.id];
+        var favBtnEl = document.getElementById("btnSessionFav");
+        if (favBtnEl) {
+          favBtnEl.innerHTML = isFavNow ? '<span class="fav-ico">★</span><span class="fav-txt"> 已收藏</span>' : '<span class="fav-ico">☆</span><span class="fav-txt"> 收藏</span>';
+          favBtnEl.className = isFavNow
+            ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+            : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-amber-600 whitespace-nowrap";
+        }
       }
     }
 
     function setAllSyncButtonsDisabled(dis) {
-      var ids = ["btnGistSmartSync", "btnGistUpload", "btnGistDownload", "btnCloudSyncTop", "btnSessionCloudSync"];
+      var ids = ["btnGistSmartSync", "btnGistUpload", "btnGistDownload", "btnCloudSyncTop"];
       for (var i = 0; i < ids.length; i++) {
         var b = document.getElementById(ids[i]);
         if (b) b.disabled = !!dis;
@@ -15640,9 +15816,6 @@
     document.getElementById("btnCloudSyncTop").addEventListener("click", function () {
       handleBubeiSmartSync();
     });
-    document.getElementById("btnSessionCloudSync").addEventListener("click", function () {
-      handleBubeiSmartSync();
-    });
     document.getElementById("btnGistSmartSync").addEventListener("click", function () {
       handleBubeiSmartSync();
     });
@@ -15769,33 +15942,27 @@
           moonEl.classList.add("hidden");
           sunEl.classList.remove("hidden");
         } else {
-          moonEl.classList.remove("hidden");
           sunEl.classList.add("hidden");
-        }
-      }
-      var sMoon = document.getElementById("iconSessionMoon");
-      var sSun = document.getElementById("iconSessionSun");
-      if (sMoon && sSun) {
-        if (isDark) {
-          sMoon.classList.add("hidden");
-          sSun.classList.remove("hidden");
-        } else {
-          sMoon.classList.remove("hidden");
-          sSun.classList.add("hidden");
+          moonEl.classList.remove("hidden");
         }
       }
       var bgHex = isDark ? "#0b1120" : "#f2f4f8";
       document.documentElement.style.backgroundColor = bgHex;
       if (document.body) document.body.style.backgroundColor = bgHex;
+      // v52：顶栏状态色已经是这个颜色就完全不动（启动时也会走这里）；要换色时先插入新的再删旧的，
+      // 中间绝不能出现「没有 theme-color」的空档，否则 iPad 会先退回 manifest 里的深色，状态栏闪一下
       var oldMetas = document.querySelectorAll('meta[name="theme-color"]');
-      for (var mIdx = 0; mIdx < oldMetas.length; mIdx++) {
-        if (oldMetas[mIdx].parentNode) oldMetas[mIdx].parentNode.removeChild(oldMetas[mIdx]);
+      var alreadySame = oldMetas.length === 1 && String(oldMetas[0].getAttribute("content") || "").toLowerCase() === bgHex;
+      if (!alreadySame) {
+        var freshMeta = document.createElement("meta");
+        freshMeta.name = "theme-color";
+        freshMeta.content = bgHex;
+        document.head.appendChild(freshMeta);
+        for (var mIdx = 0; mIdx < oldMetas.length; mIdx++) {
+          if (oldMetas[mIdx].parentNode) oldMetas[mIdx].parentNode.removeChild(oldMetas[mIdx]);
+        }
+        freshMeta.id = "metaThemeColor";
       }
-      var freshMeta = document.createElement("meta");
-      freshMeta.id = "metaThemeColor";
-      freshMeta.name = "theme-color";
-      freshMeta.content = bgHex;
-      document.head.appendChild(freshMeta);
       if (persistChoice) {
         try {
           window.localStorage.setItem(THEME_PREF_KEY, isDark ? "dark" : "light");
@@ -15819,12 +15986,11 @@
       }
     })();
 
-    function toggleBubeiTheme() {
-      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      applyBubeiTheme(cur === "dark" ? "light" : "dark", true);
-    }
-    document.getElementById("btnThemeToggle").addEventListener("click", toggleBubeiTheme);
-    document.getElementById("btnSessionTheme").addEventListener("click", toggleBubeiTheme);
+    document.getElementById("btnThemeToggle").addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme");
+      var next = cur === "dark" ? "light" : "dark";
+      applyBubeiTheme(next, true);
+    });
 
     // =========================================================================
     // 每日首次打开自动提醒并一键跳转「抗遗忘智能复习」（今日待复习 = 0 不弹，支持跳过）
@@ -16280,7 +16446,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=41", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=52", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
