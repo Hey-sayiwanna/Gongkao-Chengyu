@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=53" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=53" />
+  <link rel="manifest" href="./manifest.json?v=54" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=54" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -12378,6 +12378,7 @@
       var view = document.getElementById("view-session");
       var homeView = document.getElementById("view-home");
       if (on) {
+        if (typeof window.__resetSessionSwipeArm === "function") window.__resetSessionSwipeArm();
         // 首页留在底下（右滑时露出来），背词页横向滚到「页面」那一格
         if (homeView && homeView.classList.contains("hidden")) {
           homeView.classList.remove("hidden");
@@ -13850,9 +13851,10 @@
       });
     }
 
-    // v53 苹果端首页按钮「手指一抬就算点中」：iOS 在页面还在惯性滚动 / 回弹、或刚从背词页滑回来时，
-    // 会把第一下点击吞掉（只用来让页面停下），于是要点两次。这里在 touchend 时自己判定：
-    // 手指没挪动（10px 内）、按住不超过 0.6 秒、抬起时还在同一个按钮上 → 立即触发这个按钮，并取消系统随后的那次点击，绝不会触发两次。
+    // v54 苹果端首页按钮「手指一抬就算点中」：只看「在哪个按钮上按下」和「手指有没有挪动」，不看抬手那一刻的位置。
+    // 原因：按钮按下时会缩小到 97%（.btn-tap:active），宽按钮边缘会缩进去几像素，手指按在靠边处时，
+    // 抬手那一刻的位置已经落在缩小后的按钮外面，iOS 的点击和 v53 的判定都会判成没点中（「点某一部分不灵」）。
+    // 判定：在按钮上按下、手指没挪动（10px 内）、按住不超过 0.8 秒 → 立即触发这个按钮，并取消系统随后的那次点击，绝不会触发两次。
     (function attachIosHomeFastTap() {
       if (!isTrueIosTouchWebKit()) return;
       var start = null;
@@ -13874,11 +13876,9 @@
         if (!start) return;
         var s = start;
         start = null;
-        if (Date.now() - s.time > 600 || currentView !== "home") return;
+        if (Date.now() - s.time > 800 || currentView !== "home" || s.btn.disabled) return;
         var t = e.changedTouches && e.changedTouches[0];
-        if (!t) return;
-        var hit = document.elementFromPoint(t.clientX, t.clientY);
-        if (!hit || !s.btn.contains(hit) || s.btn.disabled) return;
+        if (!t || Math.abs(t.clientX - s.x) > 10 || Math.abs(t.clientY - s.y) > 10) return;
         if (e.cancelable) e.preventDefault();
         s.btn.click();
       }, { passive: false, capture: true });
@@ -13956,15 +13956,29 @@
       var gutter = document.getElementById("sessionShellGutter");
       if (!shell || !gutter) return;
       var raf = 0, closing = false;
+      // v54：只有手指真的在背词页上滑过，滚到最左才算「右滑返回」。
+      // 背词页刚显示时滚动位置本来是 0，iOS 也可能按吸附规则把它重新对齐到 0 并发出滚动事件；
+      // 以前这会被当成返回、背词页刚出来就被关掉（看起来就是「点了没反应，要点两次」）。现在这种情况一律挪回页面那格。
+      var swipedByFinger = false;
+      shell.addEventListener("touchstart", function () {
+        if (currentView === "session" && document.body.classList.contains("ios-session")) swipedByFinger = true;
+      }, { passive: true });
+      window.__resetSessionSwipeArm = function () { swipedByFinger = false; };
       function onScroll() {
         raf = 0;
         if (closing || currentView !== "session" || !document.body.classList.contains("ios-session")) return;
         var W = shell.clientWidth || window.innerWidth || 1;
         var x = shell.scrollLeft;
+        if (x < W - 1 && !swipedByFinger) {
+          shell.scrollLeft = shell.scrollWidth;
+          gutter.style.opacity = "";
+          return;
+        }
         gutter.style.opacity = x >= W - 1 ? "" : String(Math.max(0, Math.min(1, x / W)));
         if (x <= 1) {
           // 背词页已经完全滑出屏幕（首页本来就在底下），直接切过去，画面不变
           closing = true;
+          swipedByFinger = false;
           gutter.style.opacity = "";
           switchView("home");
           closing = false;
@@ -16480,7 +16494,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=53", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=54", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
