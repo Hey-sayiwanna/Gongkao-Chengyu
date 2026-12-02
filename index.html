@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=56" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=56" />
+  <link rel="manifest" href="./manifest.json?v=59" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=59" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -1230,7 +1230,7 @@
       body.in-session-lock #cardBackScrollArea,
       body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight,
       body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra {
-        gap: 16px !important;
+        gap: 20px !important;
       }
       body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child > span:first-child,
       body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child:not(:has(*)) {
@@ -1245,6 +1245,26 @@
       body.in-session-lock #sessionCardBox {
         padding: 22px 24px 22px !important;
       }
+    }
+
+    /* v58：词头大一号（只放大单个成语；对比词保持原来的自动大小），正面「先在脑中回想」提示框去掉，背面提示条上移 */
+    body.ios-session #cardWordTitleFront.text-\[32px\] {
+      font-size: 38px;
+    }
+    body.ios-session #cardWordTitle.text-\[31px\] {
+      font-size: 37px;
+    }
+    @media (min-width: 640px) {
+      body.ios-session #cardWordTitleFront.text-\[32px\],
+      body.ios-session #cardWordTitle.text-\[31px\] {
+        font-size: 42px;
+      }
+    }
+    body.ios-session #cardFrontContextBox {
+      display: none !important;
+    }
+    body.ios-session #cardRatingBar {
+      gap: 20px !important;
     }
 
     /* 3. 正面：词头在上半屏舒展居中，提示框与三键贴底，节奏与背面一致 */
@@ -11991,6 +12011,13 @@
       if (currentView === "session" && frontPrompt && !frontPrompt.classList.contains("hidden") && ctxBox && choiceBar) {
         var rCtx = ctxBox.getBoundingClientRect();
         var rBtn = choiceBar.getBoundingClientRect();
+        // v58 苹果端去掉了「先在脑中回想」框：框不在时，提示条直接放在三个按钮正上方，不跑到屏幕中间压住词语（v59：离按钮 27px）
+        if (rCtx.height === 0 && rBtn.top > 0) {
+          el.style.bottom = "auto";
+          el.style.top = Math.round(rBtn.top - 42) + "px";
+          el.style.transform = "translate(-50%, -50%)";
+          return;
+        }
         if (rBtn.top - rCtx.bottom >= 26) {
           var midY = (rCtx.bottom + rBtn.top) / 2;
           el.style.bottom = "auto";
@@ -16510,10 +16537,30 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=56", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=59", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
+      // v57：页面改成「先用本地缓存秒开」。发了新版本时，新的离线脚本在后台装好后，
+      // 不在你正用着的时候刷新，等你切到后台再悄悄重载，下次回来就是新版本（30 秒内最多重载一次，防止循环）
+      (function () {
+        var hadController = !!navigator.serviceWorker.controller;
+        var updatePending = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (!hadController) { hadController = true; return; }
+          updatePending = true;
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!updatePending || document.visibilityState !== "hidden") return;
+          try {
+            var last = Number(sessionStorage.getItem("bubei_sw_reload_at") || 0);
+            if (Date.now() - last < 30000) return;
+            sessionStorage.setItem("bubei_sw_reload_at", String(Date.now()));
+          } catch (e) {}
+          updatePending = false;
+          location.reload();
+        });
+      })();
     }
   </script>
 </body>
