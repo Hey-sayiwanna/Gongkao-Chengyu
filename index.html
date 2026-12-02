@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=35" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=35" />
+  <link rel="manifest" href="./manifest.json?v=36" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=36" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -160,7 +160,27 @@
         font-size: 20px !important;
       }
       #btnQuickAddOpen,
-      #btnCloudSyncTop {
+      #btnCloudSyncTop svg {
+      width: 14px !important;
+      height: 14px !important;
+      flex-shrink: 0 !important;
+    }
+    #btnCloudSyncTop .hidden {
+      display: none !important;
+    }
+    #topGistSyncedDot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    @keyframes kgSpin360 {
+      to { transform: rotate(360deg); }
+    }
+    #topGistSpinIcon {
+      animation: kgSpin360 0.85s linear infinite;
+    }
+    #btnCloudSyncTop {
         padding: 6px 9px !important;
         font-size: 11.5px !important;
       }
@@ -831,6 +851,72 @@
     html[data-theme="dark"] :is(.text-teal-800, .text-teal-600):not(#heroMasterCard *) {
       color: #5eead4 !important;
     }
+
+    /* ==================== v36 顶栏一键智能云同步状态胶囊（日夜双模式高对比 · 固定3字零跳动） ==================== */
+    @keyframes syncDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.62; }
+    }
+    .sync-dot-pulse {
+      animation: syncDotPulse 1.8s ease-in-out infinite;
+    }
+    #btnCloudSyncTop {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    }
+    #btnCloudSyncTop[data-sync-state="synced"] {
+      color: #334155 !important;
+    }
+    #btnCloudSyncTop[data-sync-state="local_dirty"] {
+      background: rgba(254, 243, 199, 0.92) !important;
+      border-color: rgba(245, 158, 11, 0.52) !important;
+      color: #b45309 !important;
+    }
+    #btnCloudSyncTop[data-sync-state="cloud_newer"] {
+      background: rgba(255, 228, 230, 0.94) !important;
+      border-color: rgba(244, 63, 94, 0.54) !important;
+      color: #be123c !important;
+    }
+    #btnCloudSyncTop[data-sync-state="syncing"] {
+      background: rgba(238, 242, 255, 0.94) !important;
+      border-color: rgba(99, 102, 241, 0.45) !important;
+      color: #4338ca !important;
+    }
+    #btnCloudSyncTop[data-sync-state="error"] {
+      background: rgba(254, 226, 226, 0.92) !important;
+      border-color: rgba(239, 68, 68, 0.48) !important;
+      color: #b91c1c !important;
+    }
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="unconfigured"],
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="ready"] {
+      color: #a5b4fc !important;
+    }
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="synced"] {
+      color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="local_dirty"] {
+      background: rgba(245, 158, 11, 0.18) !important;
+      border-color: rgba(251, 191, 36, 0.45) !important;
+      color: #fcd34d !important;
+    }
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="cloud_newer"] {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: rgba(251, 113, 133, 0.48) !important;
+      color: #fda4af !important;
+    }
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="syncing"] {
+      background: rgba(99, 102, 241, 0.22) !important;
+      border-color: rgba(129, 140, 248, 0.45) !important;
+      color: #c7d2fe !important;
+    }
+    html[data-theme="dark"] #btnCloudSyncTop[data-sync-state="error"] {
+      background: rgba(239, 68, 68, 0.20) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+      color: #fca5a5 !important;
+    }
+    html[data-theme="dark"] #btnGistSmartSync {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -857,8 +943,14 @@
         <button id="btnQuickAddOpen" type="button" class="btn-tap glass-card px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-white flex items-center gap-1 whitespace-nowrap shrink-0" title="手动添加生词或易错词">
           <span>＋ 添词</span>
         </button>
-        <button id="btnCloudSyncTop" type="button" class="btn-tap glass-card px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-white flex items-center gap-1.5 whitespace-nowrap shrink-0" title="GitHub Gist 跨端云端同步">
-          <span>☁️ 云同步</span>
+        <button id="btnCloudSyncTop" type="button" data-sync-state="unconfigured" class="btn-tap glass-card px-2.5 sm:px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-white flex items-center gap-1.5 whitespace-nowrap shrink-0" title="点一下自动判断本机与云端新旧并一键同步">
+          <svg id="topGistCloudIcon" width="14" height="14" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+          </svg>
+          <svg id="topGistSpinIcon" width="14" height="14" class="hidden w-3.5 h-3.5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+          <span id="topGistSyncLabel">云同步</span>
           <span id="topGistSyncedDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shadow-sm shrink-0"></span>
         </button>
       </div>
@@ -1420,7 +1512,7 @@
         </div>
 
         <p class="text-xs text-slate-600 leading-relaxed">
-          平时背词 100% 存在本机离线秒开；点<strong>上传同步</strong>将本机进度无损并入云端私密 Gist，换设备前点<strong>下载同步</strong>拉取合并。可直接粘贴你在刷题软件里用的同一个 <code>ghp_</code> Gist 令牌——本应用会自动单独存为 <code>bubei-chengyu-sync-v1.json</code>，与刷题软件的账本完全隔离、互不覆盖。
+          配置一次令牌后，平时直接点<strong>右上角云同步胶囊</strong>即可：本机记忆更新会自动上传，发现云端时间更新会自动拉取，两端都背了词则按时间无损合并；不是最新版时顶栏还会自动亮灯提醒（<code>待上传</code> / <code>有更新</code>）。可共用刷题软件同一个 <code>ghp_</code> 令牌，独立存为 <code>bubei-chengyu-sync-v1.json</code> 互不覆盖。
         </p>
 
         <!-- Current Local Progress Snapshot -->
@@ -1459,17 +1551,22 @@
           </div>
         </div>
 
-        <!-- Upload / Download / Token Toggle Buttons -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button id="btnGistUpload" type="button" class="btn-tap flex-1 min-w-[130px] py-2.5 px-4 rounded-xl bg-blue-600 text-white text-xs font-extrabold hover:bg-blue-700 shadow-sm">
-            ⬆️ 上传同步
+        <!-- Smart One-Tap Sync + Secondary Manual Controls -->
+        <div class="space-y-2">
+          <button id="btnGistSmartSync" type="button" class="btn-tap w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-extrabold hover:from-blue-700 hover:to-indigo-700 shadow-sm flex items-center justify-center gap-1.5">
+            <span>🔄 一键智能同步（自动判断上传或拉取最新）</span>
           </button>
-          <button id="btnGistDownload" type="button" class="btn-tap flex-1 min-w-[130px] py-2.5 px-4 rounded-xl bg-white text-blue-700 border border-blue-300 text-xs font-extrabold hover:bg-blue-50 shadow-sm">
-            ⬇️ 下载同步
-          </button>
-          <button id="btnToggleGistToken" type="button" class="hidden btn-tap py-2.5 px-3.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200" title="查看或更换 GitHub Gist 令牌">
-            🔑 令牌
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGistUpload" type="button" class="btn-tap flex-1 min-w-[110px] py-2 px-3 rounded-xl bg-slate-100 text-slate-700 text-[11.5px] font-bold hover:bg-slate-200">
+              ⬆️ 仅上传合并
+            </button>
+            <button id="btnGistDownload" type="button" class="btn-tap flex-1 min-w-[110px] py-2 px-3 rounded-xl bg-white text-blue-700 border border-blue-200 text-[11.5px] font-bold hover:bg-blue-50">
+              ⬇️ 仅拉取合并
+            </button>
+            <button id="btnToggleGistToken" type="button" class="hidden btn-tap py-2 px-3 rounded-xl bg-slate-100 text-slate-700 text-[11.5px] font-semibold hover:bg-slate-200" title="查看或更换 GitHub Gist 令牌">
+              🔑 令牌
+            </button>
+          </div>
         </div>
 
         <div id="gistSyncFeedback" class="hidden text-xs font-medium p-3 rounded-xl border"></div>
@@ -11178,7 +11275,8 @@
         showFrontSentiment: false,
         newBatchSize: 20,
         reviewBatchSize: 20,
-        enableDailyPopup: true
+        enableDailyPopup: true,
+        localUpdatedAt: 0
       };
     }
 
@@ -11216,6 +11314,7 @@
         base.newBatchSize = (!isNaN(nb) && nb >= 1 && nb <= 500) ? nb : 20;
         base.reviewBatchSize = (!isNaN(rb) && rb >= 1 && rb <= 500) ? rb : 20;
         base.enableDailyPopup = typeof parsed.enableDailyPopup === "boolean" ? parsed.enableDailyPopup : true;
+        base.localUpdatedAt = Number(parsed.localUpdatedAt || 0);
         return base;
       } catch (e) {
         return memoryStoreFallback || createInitialState();
@@ -11224,12 +11323,18 @@
 
     var state = loadState();
 
-    function saveState() {
+    function saveState(opts) {
+      if (!opts || !opts.fromCloudSync) {
+        state.localUpdatedAt = Date.now();
+      }
       memoryStoreFallback = state;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         // Fallback silently in restricted iframe storage
+      }
+      if (typeof renderGistSyncPanel === "function") {
+        renderGistSyncPanel();
       }
     }
 
@@ -11518,15 +11623,17 @@
       el.style.transform = "translate(-50%, 0)";
     }
 
-    function showToast(msg, onUndo) {
+    function showToast(msg, onUndo, actionLabel) {
       var el = document.getElementById("appToast");
       var txt = document.getElementById("appToastText");
       var undoBtn = document.getElementById("btnToastUndo");
       txt.textContent = msg;
       undoCallback = typeof onUndo === "function" ? onUndo : null;
       if (undoCallback) {
+        undoBtn.textContent = actionLabel || "撤销";
         undoBtn.classList.remove("hidden");
       } else {
+        undoBtn.textContent = "撤销";
         undoBtn.classList.add("hidden");
       }
       el.classList.remove("hidden");
@@ -13927,6 +14034,7 @@
       targetEntry.meaning = mn;
       targetEntry.usage = us || "个人刷题对比积累";
       targetEntry.src = "";
+      targetEntry.updatedAt = Date.now();
       delete state.dismissed[targetEntry.id];
 
       saveState();
@@ -14140,14 +14248,26 @@
     });
 
     // =========================================================================
-    // 10B. GITHUB SECRET GIST CLOUD SYNC (共用 Gist 令牌 · 独立私密账本无损合并)
+    // 10B. GITHUB SECRET GIST SMART CLOUD SYNC (v36: 一键自动判断新旧上传/拉取 + 过期状态提醒)
     // =========================================================================
     var BUBEI_GIST_CFG_KEY = "bubei_chengyu_gist_cfg_v1";
     var BUBEI_GIST_FILENAME = "bubei-chengyu-sync-v1.json";
     var BUBEI_GIST_DESC = "不背成语私密跨端同步账本 (Mac/iPhone/iPad)";
     var BUBEI_GIST_SCHEMA = "bubei-chengyu-sync-v1";
     var BUBEI_GIST_API_BASE = "https://api.github.com/gists";
-    var gistMemoryCfg = { token: "", gistId: "", lastUpAt: 0, lastDownAt: 0 };
+    var gistMemoryCfg = {
+      token: "",
+      gistId: "",
+      lastUpAt: 0,
+      lastDownAt: 0,
+      lastSyncedDigest: "",
+      lastRemoteDigest: "",
+      lastRemoteUpdatedMs: 0,
+      lastPromptedRemoteDigest: ""
+    };
+    var bubeiSyncInFlight = false;
+    var bubeiLastSyncError = false;
+    var bubeiLastPassiveCheckMs = 0;
 
     function readBubeiGistCfg() {
       try {
@@ -14158,19 +14278,28 @@
           token: String(parsed.token || ""),
           gistId: String(parsed.gistId || ""),
           lastUpAt: Number(parsed.lastUpAt || 0),
-          lastDownAt: Number(parsed.lastDownAt || 0)
+          lastDownAt: Number(parsed.lastDownAt || 0),
+          lastSyncedDigest: String(parsed.lastSyncedDigest || ""),
+          lastRemoteDigest: String(parsed.lastRemoteDigest || ""),
+          lastRemoteUpdatedMs: Number(parsed.lastRemoteUpdatedMs || 0),
+          lastPromptedRemoteDigest: String(parsed.lastPromptedRemoteDigest || "")
         };
       } catch (e) {
         return gistMemoryCfg;
       }
     }
 
-    function writeBubeiGistCfg(cfg) {
+    function writeBubeiGistCfg(patch) {
+      var prev = readBubeiGistCfg();
       gistMemoryCfg = {
-        token: String((cfg && cfg.token) || ""),
-        gistId: String((cfg && cfg.gistId) || ""),
-        lastUpAt: Number((cfg && cfg.lastUpAt) || 0),
-        lastDownAt: Number((cfg && cfg.lastDownAt) || 0)
+        token: patch && patch.token !== undefined ? String(patch.token || "") : prev.token,
+        gistId: patch && patch.gistId !== undefined ? String(patch.gistId || "") : prev.gistId,
+        lastUpAt: patch && patch.lastUpAt !== undefined ? Number(patch.lastUpAt || 0) : prev.lastUpAt,
+        lastDownAt: patch && patch.lastDownAt !== undefined ? Number(patch.lastDownAt || 0) : prev.lastDownAt,
+        lastSyncedDigest: patch && patch.lastSyncedDigest !== undefined ? String(patch.lastSyncedDigest || "") : prev.lastSyncedDigest,
+        lastRemoteDigest: patch && patch.lastRemoteDigest !== undefined ? String(patch.lastRemoteDigest || "") : prev.lastRemoteDigest,
+        lastRemoteUpdatedMs: patch && patch.lastRemoteUpdatedMs !== undefined ? Number(patch.lastRemoteUpdatedMs || 0) : prev.lastRemoteUpdatedMs,
+        lastPromptedRemoteDigest: patch && patch.lastPromptedRemoteDigest !== undefined ? String(patch.lastPromptedRemoteDigest || "") : prev.lastPromptedRemoteDigest
       };
       try {
         window.localStorage.setItem(BUBEI_GIST_CFG_KEY, JSON.stringify(gistMemoryCfg));
@@ -14182,6 +14311,121 @@
       var d = new Date(ts);
       var pad = function (n) { return String(n).padStart(2, "0"); };
       return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+
+    // 计算学习状态的确定性内容指纹（用于毫秒级精准判定本机/云端是否发生实质变化，彻底消除跨设备时钟误差）
+    function computeIdiomStateDigest(st) {
+      var s = st || state || {};
+      var parts = [];
+      var recs = s.records || {};
+      var rKeys = Object.keys(recs).sort();
+      for (var i = 0; i < rKeys.length; i++) {
+        var rk = rKeys[i];
+        var rv = recs[rk];
+        if (!rv) continue;
+        parts.push(
+          "R:" + rk + ":" +
+          (rv.learned ? 1 : 0) + "," +
+          Number(rv.stage || 0) + "," +
+          Number(rv.reps || 0) + "," +
+          Number(rv.interval || 0) + "," +
+          String(rv.dueDay || rv.due || "") + "," +
+          String(rv.lastReviewedDay || "") + "," +
+          Number(rv.updatedAt || 0) + "," +
+          String(rv.lastChoice || "")
+        );
+      }
+      var disKeys = Object.keys(s.dismissed || {}).filter(function (k) { return !!s.dismissed[k]; }).sort();
+      parts.push("D:" + disKeys.join(","));
+      var favKeys = Object.keys(s.favorites || {}).filter(function (k) { return !!s.favorites[k]; }).sort();
+      parts.push("F:" + favKeys.join(","));
+      var enrKeys = Object.keys(s.enrolledDict || {}).filter(function (k) { return !!s.enrolledDict[k]; }).sort();
+      parts.push("E:" + enrKeys.join(","));
+
+      var cws = Array.isArray(s.customWords) ? s.customWords.slice() : [];
+      cws.sort(function (x, y) {
+        return String((x && (x.id || x.word)) || "").localeCompare(String((y && (y.id || y.word)) || ""));
+      });
+      for (var c = 0; c < cws.length; c++) {
+        var cw = cws[c];
+        if (!cw || !cw.word) continue;
+        parts.push("C:" + (cw.id || "") + "|" + cw.word + "|" + (cw.sentiment || "") + "|" + (cw.trap || "") + "|" + (cw.meaning || ""));
+      }
+
+      var wbs = Array.isArray(s.wrongBook) ? s.wrongBook.slice() : [];
+      wbs.sort(function (x, y) {
+        return String((x && (x.id || x.stem)) || "").localeCompare(String((y && (y.id || y.stem)) || ""));
+      });
+      for (var w = 0; w < wbs.length; w++) {
+        var wb = wbs[w];
+        if (!wb) continue;
+        parts.push("W:" + String(wb.id || wb.stem || "") + ":" + String(wb.chosen != null ? wb.chosen : ""));
+      }
+
+      parts.push(
+        "S:" +
+        Number(s.newBatchSize || 20) + "," +
+        Number(s.reviewBatchSize || 20) + "," +
+        (s.enableDailyPopup !== false ? 1 : 0) + "," +
+        (s.showFrontSentiment ? 1 : 0) + "," +
+        String(s.lastRealAcc != null ? s.lastRealAcc : "") + "," +
+        String(s.lastTrapAcc != null ? s.lastTrapAcc : "") + "," +
+        String(s.lastSentAcc != null ? s.lastSentAcc : "")
+      );
+
+      var str = parts.join(";");
+      var h1 = 2166136261 >>> 0;
+      var h2 = 5381 >>> 0;
+      for (var p = 0; p < str.length; p++) {
+        var ch = str.charCodeAt(p);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 16777619) >>> 0;
+        h2 = ((Math.imul(h2, 33) >>> 0) ^ ch) >>> 0;
+      }
+      return h1.toString(16) + "_" + h2.toString(16) + "_" + str.length;
+    }
+
+    // 提取状态最近一次真实修改时间戳（兼容旧版未带 localUpdatedAt 的存档）
+    function getEffectiveStateTimestamp(st, fallbackMs) {
+      var s = st || {};
+      var best = Math.max(Number(s.localUpdatedAt || 0), Number(fallbackMs || 0));
+      var recs = s.records || {};
+      var rks = Object.keys(recs);
+      for (var i = 0; i < rks.length; i++) {
+        var r = recs[rks[i]];
+        if (r && Number(r.updatedAt || 0) > best) best = Number(r.updatedAt);
+      }
+      var cws = Array.isArray(s.customWords) ? s.customWords : [];
+      for (var j = 0; j < cws.length; j++) {
+        var cw = cws[j];
+        if (!cw) continue;
+        if (Number(cw.updatedAt || 0) > best) best = Number(cw.updatedAt);
+        var m = String(cw.id || "").match(/^(?:cust|imp)_(\d{10,15})/);
+        if (m && Number(m[1]) > best) best = Number(m[1]);
+      }
+      return best;
+    }
+
+    function normalizeIncomingState(rawSt) {
+      var p = rawSt || {};
+      var base = createInitialState();
+      base.records = JSON.parse(JSON.stringify(p.records || {}));
+      base.dismissed = Object.assign({}, p.dismissed || {});
+      base.favorites = Object.assign({}, p.favorites || {});
+      base.enrolledDict = Object.assign({}, p.enrolledDict || {});
+      base.customWords = Array.isArray(p.customWords) ? JSON.parse(JSON.stringify(p.customWords)) : [];
+      base.wrongBook = Array.isArray(p.wrongBook) ? JSON.parse(JSON.stringify(p.wrongBook)) : [];
+      base.lastRealAcc = typeof p.lastRealAcc === "number" ? p.lastRealAcc : null;
+      base.lastTrapAcc = typeof p.lastTrapAcc === "number" ? p.lastTrapAcc : null;
+      base.lastSentAcc = typeof p.lastSentAcc === "number" ? p.lastSentAcc : null;
+      base.showFrontSentiment = !!p.showFrontSentiment;
+      var nb = parseInt(p.newBatchSize, 10);
+      var rb = parseInt(p.reviewBatchSize, 10);
+      base.newBatchSize = (!isNaN(nb) && nb >= 1 && nb <= 500) ? nb : 20;
+      base.reviewBatchSize = (!isNaN(rb) && rb >= 1 && rb <= 500) ? rb : 20;
+      base.enableDailyPopup = typeof p.enableDailyPopup === "boolean" ? p.enableDailyPopup : true;
+      base.localUpdatedAt = Number(p.localUpdatedAt || 0);
+      return base;
     }
 
     function summarizeIdiomState(st) {
@@ -14202,11 +14446,78 @@
       };
     }
 
+    // 统一计算当前云同步状态（供顶栏胶囊与设置面板实时展示）
+    function evaluateBubeiSyncStatus() {
+      var cfg = readBubeiGistCfg();
+      if (bubeiSyncInFlight) {
+        return { code: "syncing", topText: "同步中", badgeText: "⏳ 正在对比并同步云端...", dotClass: "hidden" };
+      }
+      if (!cfg.token) {
+        return { code: "unconfigured", topText: "云同步", badgeText: "首次填一次令牌", dotClass: "hidden" };
+      }
+      if (bubeiLastSyncError) {
+        return { code: "error", topText: "待重试", badgeText: "⚠️ 上次同步未完成 · 点此重试", dotClass: "w-2 h-2 rounded-full bg-rose-500 shadow-sm shrink-0" };
+      }
+
+      var curDigest = computeIdiomStateDigest(state);
+      var hasBase = !!cfg.lastSyncedDigest;
+      var localChanged = hasBase ? (curDigest !== cfg.lastSyncedDigest) : false;
+      var remoteKnown = !!cfg.lastRemoteDigest;
+      var remoteDiffersFromLocal = remoteKnown && (cfg.lastRemoteDigest !== curDigest);
+      var localEffMs = getEffectiveStateTimestamp(state, cfg.lastUpAt || 0);
+      var remoteEffMs = Number(cfg.lastRemoteUpdatedMs || 0);
+
+      var remoteHasNew = false;
+      var localAheadFirstBoot = false;
+      if (remoteDiffersFromLocal) {
+        if (hasBase) {
+          remoteHasNew = (cfg.lastRemoteDigest !== cfg.lastSyncedDigest);
+        } else {
+          if (remoteEffMs > localEffMs) remoteHasNew = true;
+          else localAheadFirstBoot = true;
+        }
+      }
+
+      var lastTs = Math.max(cfg.lastUpAt || 0, cfg.lastDownAt || 0);
+
+      if (remoteHasNew) {
+        var bothChanged = localChanged;
+        return {
+          code: "cloud_newer",
+          topText: "有更新",
+          badgeText: bothChanged ? "🔴 云端与本机均有新进度 · 点一下合并" : "🔴 云端有更新版本 · 点一下拉取同步",
+          dotClass: "w-2 h-2 rounded-full bg-rose-500 sync-dot-pulse shadow-sm shrink-0"
+        };
+      }
+      if (localChanged || localAheadFirstBoot) {
+        return {
+          code: "local_dirty",
+          topText: "待上传",
+          badgeText: "🟠 本机记忆已更新 · 点一下上传云端",
+          dotClass: "w-2 h-2 rounded-full bg-amber-500 sync-dot-pulse shadow-sm shrink-0"
+        };
+      }
+      if (hasBase || lastTs > 0) {
+        return {
+          code: "synced",
+          topText: "已同步",
+          badgeText: "✓ 已是最新" + (lastTs > 0 ? " (" + formatSyncClock(lastTs) + ")" : ""),
+          dotClass: "w-2 h-2 rounded-full bg-emerald-500 shadow-sm shrink-0"
+        };
+      }
+      return {
+        code: "ready",
+        topText: "云同步",
+        badgeText: "已保存令牌 · 点一下立即同步",
+        dotClass: "w-2 h-2 rounded-full bg-blue-500 shadow-sm shrink-0"
+      };
+    }
+
     function renderGistSyncPanel() {
       var cfg = readBubeiGistCfg();
       var hasToken = !!cfg.token;
-      var lastTs = Math.max(cfg.lastUpAt || 0, cfg.lastDownAt || 0);
       var sum = summarizeIdiomState(state);
+      var stInfo = evaluateBubeiSyncStatus();
 
       var elLearned = document.getElementById("gistStatLearned");
       var elFav = document.getElementById("gistStatFav");
@@ -14217,24 +14528,46 @@
       if (elDis) elDis.textContent = String(sum.dismissed);
       if (elWrong) elWrong.textContent = String(sum.wrong);
 
-      var badge = document.getElementById("gistSyncStatusBadge");
-      if (badge) {
-        if (lastTs > 0) {
-          badge.textContent = "✓ 上次同步 " + formatSyncClock(lastTs);
-          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
-        } else if (hasToken) {
-          badge.textContent = "已保存令牌";
-          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700";
+      // 1) 更新顶栏右上角胶囊（始终固定 3 个汉字，窄屏零跳动）
+      var topBtn = document.getElementById("btnCloudSyncTop");
+      var topLabel = document.getElementById("topGistSyncLabel");
+      var topDot = document.getElementById("topGistSyncedDot");
+      var cloudIcon = document.getElementById("topGistCloudIcon");
+      var spinIcon = document.getElementById("topGistSpinIcon");
+      if (topBtn) {
+        topBtn.setAttribute("data-sync-state", stInfo.code);
+        topBtn.disabled = (stInfo.code === "syncing");
+        topBtn.title = stInfo.badgeText;
+      }
+      if (topLabel) topLabel.textContent = stInfo.topText;
+      if (cloudIcon && spinIcon) {
+        if (stInfo.code === "syncing") {
+          cloudIcon.classList.add("hidden");
+          spinIcon.classList.remove("hidden");
         } else {
-          badge.textContent = "首次填一次令牌";
-          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600";
+          cloudIcon.classList.remove("hidden");
+          spinIcon.classList.add("hidden");
         }
       }
-
-      var topDot = document.getElementById("topGistSyncedDot");
       if (topDot) {
-        if (lastTs > 0 || hasToken) topDot.classList.remove("hidden");
-        else topDot.classList.add("hidden");
+        topDot.className = stInfo.dotClass;
+      }
+
+      // 2) 更新「桌面与同步」页徽章
+      var badge = document.getElementById("gistSyncStatusBadge");
+      if (badge) {
+        badge.textContent = stInfo.badgeText;
+        if (stInfo.code === "synced") {
+          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        } else if (stInfo.code === "local_dirty") {
+          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        } else if (stInfo.code === "cloud_newer" || stInfo.code === "error") {
+          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
+        } else if (stInfo.code === "ready" || stInfo.code === "syncing") {
+          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700";
+        } else {
+          badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600";
+        }
       }
 
       var tkInput = document.getElementById("inputGistToken");
@@ -14264,7 +14597,7 @@
       box.classList.remove("hidden");
     }
 
-    // 无损合并两台设备的学习状态（按单条记录 updatedAt / 复习日 / 熟悉度阶梯精确合并，绝不冲掉另一端进度）
+    // 无损合并两台设备的学习状态（b 优先承接较新设备标量与同词修改，单条学习记录严格按 updatedAt 取最新）
     function mergeIdiomStates(baseSt, incomingSt) {
       var a = baseSt || createInitialState();
       var b = incomingSt || createInitialState();
@@ -14315,17 +14648,23 @@
       out.favorites = Object.assign({}, a.favorites || {}, b.favorites || {});
       out.enrolledDict = Object.assign({}, a.enrolledDict || {}, b.enrolledDict || {});
 
-      var cwSeen = {};
-      var cwCombined = (Array.isArray(a.customWords) ? a.customWords : []).concat(Array.isArray(b.customWords) ? b.customWords : []);
+      // 自定义词条/双词对比：按 updatedAt 优先保留较新编辑版本，同时合并两端新增词条
+      var cwByWord = {};
+      var cwOrder = [];
+      var cwCombined = (Array.isArray(b.customWords) ? b.customWords : []).concat(Array.isArray(a.customWords) ? a.customWords : []);
       for (var c = 0; c < cwCombined.length; c++) {
         var cw = cwCombined[c];
         if (!cw || !cw.word) continue;
-        var cwKey = (cw.id || "") + "::" + cw.word;
-        if (!cwSeen[cwKey] && !cwSeen[cw.word]) {
-          cwSeen[cwKey] = true;
-          cwSeen[cw.word] = true;
-          out.customWords.push(cw);
+        var prevCw = cwByWord[cw.word];
+        if (!prevCw) {
+          cwByWord[cw.word] = JSON.parse(JSON.stringify(cw));
+          cwOrder.push(cw.word);
+        } else if (Number(cw.updatedAt || 0) > Number(prevCw.updatedAt || 0)) {
+          cwByWord[cw.word] = JSON.parse(JSON.stringify(cw));
         }
+      }
+      for (var co = 0; co < cwOrder.length; co++) {
+        out.customWords.push(cwByWord[cwOrder[co]]);
       }
 
       var wbSeen = {};
@@ -14347,6 +14686,7 @@
       out.newBatchSize = Number(b.newBatchSize || a.newBatchSize || 20);
       out.reviewBatchSize = Number(b.reviewBatchSize || a.reviewBatchSize || 20);
       out.enableDailyPopup = typeof b.enableDailyPopup === "boolean" ? b.enableDailyPopup : (typeof a.enableDailyPopup === "boolean" ? a.enableDailyPopup : true);
+      out.localUpdatedAt = Math.max(Number(a.localUpdatedAt || 0), Number(b.localUpdatedAt || 0));
       return out;
     }
 
@@ -14367,7 +14707,6 @@
       };
     }
 
-    // 仅查找包含 `bubei-chengyu-sync-v1.json` 的专属私密 Gist，绝不触碰刷题软件的 `kaogong-cloud-sync-v1.json`
     async function locateBubeiGist(token, cachedGistId) {
       if (cachedGistId) {
         var r0 = await callGithubGistApi(BUBEI_GIST_API_BASE + "/" + encodeURIComponent(cachedGistId), {
@@ -14416,9 +14755,303 @@
       return raw ? JSON.parse(raw) : null;
     }
 
+    function extractRemoteUpdatedMs(gist, payload) {
+      if (payload && Number(payload.updatedAtMs || 0) > 0) return Number(payload.updatedAtMs);
+      if (payload && payload.updatedAt) {
+        var t1 = Date.parse(payload.updatedAt);
+        if (!isNaN(t1) && t1 > 0) return t1;
+      }
+      if (payload && payload.state) {
+        var stMs = getEffectiveStateTimestamp(payload.state, 0);
+        if (stMs > 0) return stMs;
+      }
+      if (gist && gist.updated_at) {
+        var t2 = Date.parse(gist.updated_at);
+        if (!isNaN(t2) && t2 > 0) return t2;
+      }
+      return 0;
+    }
+
+    async function writeStateToGist(token, gistId, targetState, digest) {
+      var nowMs = Date.now();
+      var summary = summarizeIdiomState(targetState);
+      var fileContent = JSON.stringify({
+        schema: BUBEI_GIST_SCHEMA,
+        updatedAt: new Date(nowMs).toISOString(),
+        updatedAtMs: nowMs,
+        digest: digest,
+        summary: summary,
+        state: targetState
+      });
+      if (gistId) {
+        var patchBody = { description: BUBEI_GIST_DESC, files: {} };
+        patchBody.files[BUBEI_GIST_FILENAME] = { content: fileContent };
+        var patchRes = await callGithubGistApi(BUBEI_GIST_API_BASE + "/" + encodeURIComponent(gistId), {
+          method: "PATCH",
+          headers: buildGistHeaders(token),
+          body: JSON.stringify(patchBody)
+        });
+        if (!patchRes.ok) throw new Error("更新云端私密 Gist 失败 (HTTP " + patchRes.status + ")");
+        return { gistId: gistId, nowMs: nowMs, summary: summary };
+      } else {
+        var createBody = { description: BUBEI_GIST_DESC, public: false, files: {} };
+        createBody.files[BUBEI_GIST_FILENAME] = { content: fileContent };
+        var createRes = await callGithubGistApi(BUBEI_GIST_API_BASE, {
+          method: "POST",
+          headers: buildGistHeaders(token),
+          body: JSON.stringify(createBody)
+        });
+        if (!createRes.ok) throw new Error("创建云端私密 Gist 失败 (HTTP " + createRes.status + ")");
+        var created = await createRes.json();
+        return { gistId: created.id, nowMs: nowMs, summary: summary };
+      }
+    }
+
+    function syncActiveSessionUiSafely() {
+      if (currentView === "session" && sessionQueue && sessionQueue[sessionIndex]) {
+        var curItem = sessionQueue[sessionIndex];
+        var isFavNow = !!state.favorites[curItem.id];
+        var favBtnEl = document.getElementById("btnSessionFav");
+        if (favBtnEl) {
+          favBtnEl.textContent = isFavNow ? "★ 已收藏" : "☆ 收藏";
+          favBtnEl.className = isFavNow
+            ? "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-600 whitespace-nowrap"
+            : "btn-tap glass-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-amber-600 whitespace-nowrap";
+        }
+      }
+    }
+
+    function setAllSyncButtonsDisabled(dis) {
+      var ids = ["btnGistSmartSync", "btnGistUpload", "btnGistDownload", "btnCloudSyncTop"];
+      for (var i = 0; i < ids.length; i++) {
+        var b = document.getElementById(ids[i]);
+        if (b) b.disabled = !!dis;
+      }
+    }
+
+    // 核心：一键智能云同步（自动比对本机与云端版本：本机新则上传，云端新则拉取，双端皆改则无损合并）
+    async function handleBubeiSmartSync() {
+      if (bubeiSyncInFlight) return;
+      var tkInput = document.getElementById("inputGistToken");
+      var cfg = readBubeiGistCfg();
+      var token = String((tkInput && tkInput.value) || cfg.token || "").trim();
+
+      if (!token) {
+        if (currentView !== "sync") switchView("sync");
+        var tkPanel = document.getElementById("gistTokenPanel");
+        if (tkPanel) tkPanel.classList.remove("hidden");
+        showGistFeedback("首次使用请粘贴一次你的 ghp_ 开头 GitHub Gist 令牌，之后点右上角即可一键自动同步", true);
+        showToast("请先粘贴一次 GitHub Gist 令牌");
+        if (tkInput) tkInput.focus();
+        return;
+      }
+
+      bubeiSyncInFlight = true;
+      bubeiLastSyncError = false;
+      setAllSyncButtonsDisabled(true);
+      var btnSmart = document.getElementById("btnGistSmartSync");
+      var origSmartText = btnSmart ? btnSmart.textContent : "";
+      if (btnSmart) btnSmart.textContent = "⏳ 正在比对本机与云端进度...";
+      renderGistSyncPanel();
+
+      try {
+        var curDigest = computeIdiomStateDigest(state);
+        var existing = await locateBubeiGist(token, cfg.gistId || "");
+
+        // 情形 1：云端尚无账本 -> 首次创建并上传本机记录
+        if (!existing) {
+          var createdRes = await writeStateToGist(token, "", state, curDigest);
+          writeBubeiGistCfg({
+            token: token,
+            gistId: createdRes.gistId,
+            lastUpAt: createdRes.nowMs,
+            lastSyncedDigest: curDigest,
+            lastRemoteDigest: curDigest,
+            lastRemoteUpdatedMs: createdRes.nowMs,
+            lastPromptedRemoteDigest: curDigest
+          });
+          var tkDone0 = document.getElementById("gistTokenPanel");
+          if (tkDone0) tkDone0.removeAttribute("data-manual-open");
+          refreshAllViews();
+          showGistFeedback("✓ 已首次创建云端账本并上传（" + formatSyncClock(createdRes.nowMs) + "）：共已背 " + createdRes.summary.learned + " 词", false);
+          showToast("⬆️ 已上传至云端（已背 " + createdRes.summary.learned + " 词）");
+          return;
+        }
+
+        var gistId = existing.id;
+        var remotePayload = await readBubeiGistPayload(existing);
+        if (!remotePayload || !remotePayload.state) {
+          var initRes = await writeStateToGist(token, gistId, state, curDigest);
+          writeBubeiGistCfg({
+            token: token,
+            gistId: gistId,
+            lastUpAt: initRes.nowMs,
+            lastSyncedDigest: curDigest,
+            lastRemoteDigest: curDigest,
+            lastRemoteUpdatedMs: initRes.nowMs,
+            lastPromptedRemoteDigest: curDigest
+          });
+          refreshAllViews();
+          showGistFeedback("✓ 已初始化云端账本（" + formatSyncClock(initRes.nowMs) + "）", false);
+          showToast("⬆️ 本机记忆已上传云端");
+          return;
+        }
+
+        var remoteNorm = normalizeIncomingState(remotePayload.state);
+        var remoteDigest = String(remotePayload.digest || "") || computeIdiomStateDigest(remoteNorm);
+        // 始终以真实计算指纹为准，避免外部手工改动 JSON 后 digest 失真
+        remoteDigest = computeIdiomStateDigest(remoteNorm);
+        var remoteEffMs = extractRemoteUpdatedMs(existing, remotePayload);
+        var localEffMs = getEffectiveStateTimestamp(state, cfg.lastUpAt || 0);
+        var nowMs = Date.now();
+
+        // 情形 2：本机与云端指纹完全一致 -> 无需重复上传/下载
+        if (curDigest === remoteDigest) {
+          writeBubeiGistCfg({
+            token: token,
+            gistId: gistId,
+            lastDownAt: nowMs,
+            lastSyncedDigest: curDigest,
+            lastRemoteDigest: remoteDigest,
+            lastRemoteUpdatedMs: remoteEffMs || nowMs,
+            lastPromptedRemoteDigest: remoteDigest
+          });
+          var tkDoneEq = document.getElementById("gistTokenPanel");
+          if (tkDoneEq) tkDoneEq.removeAttribute("data-manual-open");
+          var eqSum = summarizeIdiomState(state);
+          refreshAllViews();
+          showGistFeedback("✓ 当前本机与云端已是最新进度（共已背 " + eqSum.learned + " 词 · 收藏 " + eqSum.fav + "）", false);
+          showToast("✓ 已是最新进度（已背 " + eqSum.learned + " 词）");
+          return;
+        }
+
+        var hasBase = !!cfg.lastSyncedDigest;
+        var localChanged = hasBase ? (curDigest !== cfg.lastSyncedDigest) : false;
+        var remoteChanged = hasBase ? (remoteDigest !== cfg.lastSyncedDigest) : false;
+
+        // 情形 3：仅本机更新、云端未动 -> 直接将本机最新状态上传覆盖云端（忠实保留新增背词与取消收藏/恢复操作）
+        if (hasBase && localChanged && !remoteChanged) {
+          var upOnlyRes = await writeStateToGist(token, gistId, state, curDigest);
+          writeBubeiGistCfg({
+            token: token,
+            gistId: gistId,
+            lastUpAt: upOnlyRes.nowMs,
+            lastSyncedDigest: curDigest,
+            lastRemoteDigest: curDigest,
+            lastRemoteUpdatedMs: upOnlyRes.nowMs,
+            lastPromptedRemoteDigest: curDigest
+          });
+          var tkDoneUp = document.getElementById("gistTokenPanel");
+          if (tkDoneUp) tkDoneUp.removeAttribute("data-manual-open");
+          refreshAllViews();
+          showGistFeedback("✓ 本机记忆更新，已自动上传云端（" + formatSyncClock(upOnlyRes.nowMs) + "）：已背 " + upOnlyRes.summary.learned + " 词 · 收藏 " + upOnlyRes.summary.fav, false);
+          showToast("⬆️ 本机记忆较新，已自动上传（已背 " + upOnlyRes.summary.learned + " 词）");
+          return;
+        }
+
+        // 情形 4：本机未动、云端有新进度 -> 直接拉取云端最新进度覆盖本机，无需多余上传
+        if (hasBase && !localChanged && remoteChanged) {
+          state = remoteNorm;
+          saveState({ fromCloudSync: true });
+          writeBubeiGistCfg({
+            token: token,
+            gistId: gistId,
+            lastDownAt: nowMs,
+            lastSyncedDigest: remoteDigest,
+            lastRemoteDigest: remoteDigest,
+            lastRemoteUpdatedMs: remoteEffMs || nowMs,
+            lastPromptedRemoteDigest: remoteDigest
+          });
+          var tkDoneDn = document.getElementById("gistTokenPanel");
+          if (tkDoneDn) tkDoneDn.removeAttribute("data-manual-open");
+          refreshAllViews();
+          syncActiveSessionUiSafely();
+          var dnSum = summarizeIdiomState(state);
+          showGistFeedback("✓ 检测到云端更新，已自动同步至本机（" + formatSyncClock(nowMs) + "）：共已背 " + dnSum.learned + " 词 · 收藏 " + dnSum.fav, false);
+          showToast("⬇️ 已自动同步云端更新（已背 " + dnSum.learned + " 词）");
+          if (currentView === "home") maybeAutoPromptYesterdayReview();
+          return;
+        }
+
+        // 情形 5：双端各自都有新背词，或首次跨版本配对 -> 按时间戳确定主次并逐词无损合并
+        var localIsNewerOverall = (localEffMs >= remoteEffMs);
+        var merged = localIsNewerOverall
+          ? mergeIdiomStates(remoteNorm, state)
+          : mergeIdiomStates(state, remoteNorm);
+        var mergedDigest = computeIdiomStateDigest(merged);
+
+        state = merged;
+        saveState({ fromCloudSync: true });
+
+        if (mergedDigest === remoteDigest) {
+          // 合并后与云端完全一致（说明本机完全是云端的旧子集）-> 仅拉取即可，免写接口
+          writeBubeiGistCfg({
+            token: token,
+            gistId: gistId,
+            lastDownAt: nowMs,
+            lastSyncedDigest: remoteDigest,
+            lastRemoteDigest: remoteDigest,
+            lastRemoteUpdatedMs: remoteEffMs || nowMs,
+            lastPromptedRemoteDigest: remoteDigest
+          });
+          var tkDoneSub = document.getElementById("gistTokenPanel");
+          if (tkDoneSub) tkDoneSub.removeAttribute("data-manual-open");
+          refreshAllViews();
+          syncActiveSessionUiSafely();
+          var subSum = summarizeIdiomState(state);
+          showGistFeedback("✓ 发现云端时间更新，已自动同步至本机（" + formatSyncClock(nowMs) + "）：共已背 " + subSum.learned + " 词", false);
+          showToast("⬇️ 已自动同步云端最新进度（已背 " + subSum.learned + " 词）");
+          if (currentView === "home") maybeAutoPromptYesterdayReview();
+        } else {
+          // 合并结果含本机新增/较新记忆 -> 回写云端使双端完全对齐
+          var pushMergedRes = await writeStateToGist(token, gistId, merged, mergedDigest);
+          writeBubeiGistCfg({
+            token: token,
+            gistId: gistId,
+            lastUpAt: pushMergedRes.nowMs,
+            lastDownAt: nowMs,
+            lastSyncedDigest: mergedDigest,
+            lastRemoteDigest: mergedDigest,
+            lastRemoteUpdatedMs: pushMergedRes.nowMs,
+            lastPromptedRemoteDigest: mergedDigest
+          });
+          var tkDoneMrg = document.getElementById("gistTokenPanel");
+          if (tkDoneMrg) tkDoneMrg.removeAttribute("data-manual-open");
+          refreshAllViews();
+          syncActiveSessionUiSafely();
+          var isPureLocalSuperset = (mergedDigest === curDigest);
+          var msgToast = isPureLocalSuperset
+            ? ("⬆️ 本机记忆较新，已自动上传（已背 " + pushMergedRes.summary.learned + " 词）")
+            : ("🔄 双端新记录已无损合并同步（已背 " + pushMergedRes.summary.learned + " 词）");
+          showGistFeedback("✓ " + msgToast + "（" + formatSyncClock(pushMergedRes.nowMs) + "）", false);
+          showToast(msgToast);
+          if (currentView === "home" && !isPureLocalSuperset) maybeAutoPromptYesterdayReview();
+        }
+      } catch (err) {
+        bubeiLastSyncError = true;
+        var errMsg = (err && err.message) ? err.message : "同步失败，请检查网络或令牌权限";
+        showGistFeedback("⚠️ " + errMsg, true);
+        showToast("⚠️ " + errMsg);
+        if (/令牌无效|401/.test(errMsg) && currentView !== "sync") {
+          switchView("sync");
+          var tkP = document.getElementById("gistTokenPanel");
+          if (tkP) {
+            tkP.classList.remove("hidden");
+            tkP.setAttribute("data-manual-open", "1");
+          }
+        }
+      } finally {
+        bubeiSyncInFlight = false;
+        setAllSyncButtonsDisabled(false);
+        if (btnSmart && origSmartText) btnSmart.textContent = origSmartText;
+        renderGistSyncPanel();
+      }
+    }
+
+    // 保留手动「仅上传合并」与「仅拉取合并」作为「桌面与同步」页兜底按钮
     async function handleBubeiGistUpload() {
+      if (bubeiSyncInFlight) return;
       var btnUp = document.getElementById("btnGistUpload");
-      var btnDown = document.getElementById("btnGistDownload");
       var tkInput = document.getElementById("inputGistToken");
       var cfg = readBubeiGistCfg();
       var token = String((tkInput && tkInput.value) || cfg.token || "").trim();
@@ -14431,80 +15064,54 @@
         return;
       }
 
-      btnUp.disabled = true;
-      btnDown.disabled = true;
+      bubeiSyncInFlight = true;
+      bubeiLastSyncError = false;
+      setAllSyncButtonsDisabled(true);
       var origLabel = btnUp.textContent;
-      btnUp.textContent = "⏳ 正在同步到私密云...";
+      btnUp.textContent = "⏳ 上传中...";
+      renderGistSyncPanel();
 
       try {
         var existing = await locateBubeiGist(token, cfg.gistId || "");
         var mergedState = state;
-        var gistId = "";
-
+        var gistId = existing ? existing.id : "";
         if (existing) {
-          gistId = existing.id;
           var remotePayload = await readBubeiGistPayload(existing).catch(function () { return null; });
           if (remotePayload && remotePayload.state) {
-            mergedState = mergeIdiomStates(remotePayload.state, state);
+            mergedState = mergeIdiomStates(normalizeIncomingState(remotePayload.state), state);
             state = mergedState;
-            saveState();
+            saveState({ fromCloudSync: true });
           }
-          var upSummary = summarizeIdiomState(mergedState);
-          var patchBody = { description: BUBEI_GIST_DESC, files: {} };
-          patchBody.files[BUBEI_GIST_FILENAME] = {
-            content: JSON.stringify({
-              schema: BUBEI_GIST_SCHEMA,
-              updatedAt: new Date().toISOString(),
-              summary: upSummary,
-              state: mergedState
-            })
-          };
-          var patchRes = await callGithubGistApi(BUBEI_GIST_API_BASE + "/" + encodeURIComponent(gistId), {
-            method: "PATCH",
-            headers: buildGistHeaders(token),
-            body: JSON.stringify(patchBody)
-          });
-          if (!patchRes.ok) throw new Error("更新云端私密 Gist 失败 (HTTP " + patchRes.status + ")");
-        } else {
-          var initSummary = summarizeIdiomState(mergedState);
-          var createBody = { description: BUBEI_GIST_DESC, public: false, files: {} };
-          createBody.files[BUBEI_GIST_FILENAME] = {
-            content: JSON.stringify({
-              schema: BUBEI_GIST_SCHEMA,
-              updatedAt: new Date().toISOString(),
-              summary: initSummary,
-              state: mergedState
-            })
-          };
-          var createRes = await callGithubGistApi(BUBEI_GIST_API_BASE, {
-            method: "POST",
-            headers: buildGistHeaders(token),
-            body: JSON.stringify(createBody)
-          });
-          if (!createRes.ok) throw new Error("创建云端私密 Gist 失败 (HTTP " + createRes.status + ")");
-          var created = await createRes.json();
-          gistId = created.id;
         }
-
-        var now = Date.now();
-        writeBubeiGistCfg({ token: token, gistId: gistId, lastUpAt: now, lastDownAt: cfg.lastDownAt || 0 });
+        var finalDigest = computeIdiomStateDigest(mergedState);
+        var wr = await writeStateToGist(token, gistId, mergedState, finalDigest);
+        writeBubeiGistCfg({
+          token: token,
+          gistId: wr.gistId,
+          lastUpAt: wr.nowMs,
+          lastSyncedDigest: finalDigest,
+          lastRemoteDigest: finalDigest,
+          lastRemoteUpdatedMs: wr.nowMs,
+          lastPromptedRemoteDigest: finalDigest
+        });
         var tkPanelDone = document.getElementById("gistTokenPanel");
         if (tkPanelDone) tkPanelDone.removeAttribute("data-manual-open");
         refreshAllViews();
-        var finalSum = summarizeIdiomState(state);
-        showGistFeedback("✓ 上传合并成功（" + formatSyncClock(now) + "）：云端账本共已背 " + finalSum.learned + " 词 · 收藏 " + finalSum.fav + " · 已删熟词 " + finalSum.dismissed, false);
-        showToast("已同步上传至 GitHub 私密 Gist");
+        showGistFeedback("✓ 上传合并成功（" + formatSyncClock(wr.nowMs) + "）：共已背 " + wr.summary.learned + " 词 · 收藏 " + wr.summary.fav, false);
+        showToast("⬆️ 已上传并同步云端（已背 " + wr.summary.learned + " 词）");
       } catch (err) {
+        bubeiLastSyncError = true;
         showGistFeedback("⚠️ " + (err && err.message ? err.message : "上传失败，请检查网络或令牌权限"), true);
       } finally {
-        btnUp.disabled = false;
-        btnDown.disabled = false;
+        bubeiSyncInFlight = false;
+        setAllSyncButtonsDisabled(false);
         btnUp.textContent = origLabel;
+        renderGistSyncPanel();
       }
     }
 
     async function handleBubeiGistDownload() {
-      var btnUp = document.getElementById("btnGistUpload");
+      if (bubeiSyncInFlight) return;
       var btnDown = document.getElementById("btnGistDownload");
       var tkInput = document.getElementById("inputGistToken");
       var cfg = readBubeiGistCfg();
@@ -14518,43 +15125,119 @@
         return;
       }
 
-      btnUp.disabled = true;
-      btnDown.disabled = true;
+      bubeiSyncInFlight = true;
+      bubeiLastSyncError = false;
+      setAllSyncButtonsDisabled(true);
       var origLabel = btnDown.textContent;
-      btnDown.textContent = "⏳ 正在拉取云端进度...";
+      btnDown.textContent = "⏳ 拉取中...";
+      renderGistSyncPanel();
 
       try {
         var existing = await locateBubeiGist(token, cfg.gistId || "");
         if (!existing) {
-          throw new Error("云端还没有「不背成语」进度账本，请先在有学习记录的设备上点一次「⬆️ 上传同步」");
+          throw new Error("云端还没有「不背成语」进度账本，请先点一次智能同步或上传");
         }
         var remotePayload = await readBubeiGistPayload(existing);
         if (!remotePayload || !remotePayload.state) {
           throw new Error("云端账本为空或格式无法识别");
         }
-
-        state = mergeIdiomStates(state, remotePayload.state);
-        saveState();
+        var remoteNorm = normalizeIncomingState(remotePayload.state);
+        var remoteDigest = computeIdiomStateDigest(remoteNorm);
+        var remoteEffMs = extractRemoteUpdatedMs(existing, remotePayload);
+        state = mergeIdiomStates(state, remoteNorm);
+        saveState({ fromCloudSync: true });
+        var afterDigest = computeIdiomStateDigest(state);
         var now = Date.now();
-        writeBubeiGistCfg({ token: token, gistId: existing.id, lastUpAt: cfg.lastUpAt || 0, lastDownAt: now });
+        writeBubeiGistCfg({
+          token: token,
+          gistId: existing.id,
+          lastDownAt: now,
+          // 若合并后与云端完全一致则直接标为已同步；若本机还有未上传新词则保留待上传提示
+          lastSyncedDigest: (afterDigest === remoteDigest) ? remoteDigest : cfg.lastSyncedDigest,
+          lastRemoteDigest: remoteDigest,
+          lastRemoteUpdatedMs: remoteEffMs || now,
+          lastPromptedRemoteDigest: remoteDigest
+        });
         var tkPanelDone = document.getElementById("gistTokenPanel");
         if (tkPanelDone) tkPanelDone.removeAttribute("data-manual-open");
         refreshAllViews();
+        syncActiveSessionUiSafely();
         var finalSum = summarizeIdiomState(state);
-        showGistFeedback("✓ 下载合并成功（" + formatSyncClock(now) + "）：本机现已同步共背 " + finalSum.learned + " 词 · 收藏 " + finalSum.fav + " · 已删熟词 " + finalSum.dismissed, false);
-        showToast("已从云端拉取合并最新进度");
+        showGistFeedback("✓ 拉取合并成功（" + formatSyncClock(now) + "）：本机现共已背 " + finalSum.learned + " 词 · 收藏 " + finalSum.fav, false);
+        showToast("⬇️ 已从云端拉取合并（已背 " + finalSum.learned + " 词）");
         maybeAutoPromptYesterdayReview();
       } catch (err) {
+        bubeiLastSyncError = true;
         showGistFeedback("⚠️ " + (err && err.message ? err.message : "下载失败，请检查网络或令牌权限"), true);
       } finally {
-        btnUp.disabled = false;
-        btnDown.disabled = false;
+        bubeiSyncInFlight = false;
+        setAllSyncButtonsDisabled(false);
         btnDown.textContent = origLabel;
+        renderGistSyncPanel();
+      }
+    }
+
+    // 后台静默新旧检测：打开或切回前台时自动对比云端版本，不是最新版立即点亮顶栏「有更新 / 待上传」并轻提示
+    async function checkBubeiCloudStatusSilently(forceNow) {
+      try {
+        if (bubeiSyncInFlight) return;
+        var cfg = readBubeiGistCfg();
+        if (!cfg.token) return;
+        var now = Date.now();
+        if (!forceNow && (now - bubeiLastPassiveCheckMs) < 45000) return;
+        bubeiLastPassiveCheckMs = now;
+
+        var existing = await locateBubeiGist(cfg.token, cfg.gistId || "");
+        if (!existing) return;
+        var remotePayload = await readBubeiGistPayload(existing);
+        if (!remotePayload || !remotePayload.state) return;
+
+        var remoteNorm = normalizeIncomingState(remotePayload.state);
+        var remoteDigest = computeIdiomStateDigest(remoteNorm);
+        var remoteEffMs = extractRemoteUpdatedMs(existing, remotePayload);
+        var curDigest = computeIdiomStateDigest(state);
+
+        if (remoteDigest === curDigest) {
+          writeBubeiGistCfg({
+            gistId: existing.id,
+            lastSyncedDigest: curDigest,
+            lastRemoteDigest: remoteDigest,
+            lastRemoteUpdatedMs: remoteEffMs || cfg.lastRemoteUpdatedMs || now,
+            lastPromptedRemoteDigest: remoteDigest
+          });
+          bubeiLastSyncError = false;
+          renderGistSyncPanel();
+          return;
+        }
+
+        writeBubeiGistCfg({
+          gistId: existing.id,
+          lastRemoteDigest: remoteDigest,
+          lastRemoteUpdatedMs: remoteEffMs
+        });
+        renderGistSyncPanel();
+
+        var stAfter = evaluateBubeiSyncStatus();
+        var latestCfg = readBubeiGistCfg();
+        if (stAfter.code === "cloud_newer" && latestCfg.lastPromptedRemoteDigest !== remoteDigest) {
+          writeBubeiGistCfg({ lastPromptedRemoteDigest: remoteDigest });
+          var rSum = summarizeIdiomState(remoteNorm);
+          showToast(
+            "☁️ 发现云端更新记录（已背 " + rSum.learned + " 词）",
+            function () { handleBubeiSmartSync(); },
+            "立即同步"
+          );
+        }
+      } catch (e) {
+        // 后台检测静默降级，绝不打扰离线背词
       }
     }
 
     document.getElementById("btnCloudSyncTop").addEventListener("click", function () {
-      switchView("sync");
+      handleBubeiSmartSync();
+    });
+    document.getElementById("btnGistSmartSync").addEventListener("click", function () {
+      handleBubeiSmartSync();
     });
     document.getElementById("btnGistUpload").addEventListener("click", function () {
       handleBubeiGistUpload();
@@ -14573,6 +15256,18 @@
         tkPanel.removeAttribute("data-manual-open");
       }
     });
+
+    // 启动与前台唤醒自动检测云端是否有新版记录
+    setTimeout(function () { checkBubeiCloudStatusSilently(true); }, 650);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") checkBubeiCloudStatusSilently(false);
+    });
+    window.addEventListener("pageshow", function () { checkBubeiCloudStatusSilently(false); });
+    window.addEventListener("focus", function () { checkBubeiCloudStatusSilently(false); });
+    window.__bubeiSmartSync = handleBubeiSmartSync;
+    window.__bubeiCheckCloudSilently = checkBubeiCloudStatusSilently;
+    renderGistSyncPanel();
+
     // Global Study Batch Settings Modal wiring
     function syncSettingsPresetHighlight() {
       var nv = parseInt(document.getElementById("inputNewBatchSize").value, 10) || 20;
@@ -15166,7 +15861,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=35", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=36", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
