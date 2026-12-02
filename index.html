@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=55" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=55" />
+  <link rel="manifest" href="./manifest.json?v=56" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=56" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -154,30 +154,26 @@
       padding-top: 10px;
     }
 
-    /* 窄屏与安卓大字体自适应防护（<=380px 顶栏/底栏绝不折行挤压）
-       v55：云同步胶囊的这组规则恢复成 v36 的生效范围（只在 380px 以下生效）。v36 在 iPad 打开时不闪、v40 起开始闪，
-       两版之间打开软件时唯一的区别就是这组规则（含一条常驻的无限旋转动画）在宽屏上也生效了。 */
-    @media (max-width: 380px) {
-      #btnCloudSyncTop svg {
-        width: 14px !important;
-        height: 14px !important;
-        flex-shrink: 0 !important;
-      }
-      #btnCloudSyncTop .hidden {
-        display: none !important;
-      }
-      #topGistSyncedDot {
-        width: 7.5px;
-        height: 7.5px;
-        border-radius: 999px;
-        flex-shrink: 0;
-      }
-      @keyframes kgSpin360 {
-        to { transform: rotate(360deg); }
-      }
-      #topGistSpinIcon {
-        animation: kgSpin360 0.85s linear infinite;
-      }
+    /* 窄屏与安卓大字体自适应防护（<=380px 顶栏/底栏绝不折行挤压） */
+    #btnCloudSyncTop svg {
+      width: 14px !important;
+      height: 14px !important;
+      flex-shrink: 0 !important;
+    }
+    #btnCloudSyncTop .hidden {
+      display: none !important;
+    }
+    #topGistSyncedDot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    @keyframes kgSpin360 {
+      to { transform: rotate(360deg); }
+    }
+    #topGistSpinIcon {
+      animation: kgSpin360 0.85s linear infinite;
     }
 
     @media (max-width: 380px) {
@@ -16514,7 +16510,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=55", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=56", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
