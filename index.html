@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=40" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=40" />
+  <link rel="manifest" href="./manifest.json?v=43" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=43" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -919,7 +919,7 @@
       color: #ffffff !important;
     }
 
-    /* ==================== v40 仅苹果端背词背面底部按键定稿 54px（粉键细粉描边 · 黑键纯平零描边 · 安卓端 0 改动） ==================== */
+    /* ==================== 仅苹果端背词背面底部按键 54px（v43 起粉键、黑键都纯平无描边 · 安卓端 0 改动） ==================== */
     body.in-session-lock #btnRegretWrong,
     body.in-session-lock #btnNextCardAfterRate {
       min-height: 54px !important;
@@ -933,7 +933,7 @@
     }
     body.in-session-lock #btnRegretWrong {
       font-size: 14px !important;
-      border: 1px solid rgba(244, 63, 94, 0.28) !important;
+      border: none !important;
     }
     body.in-session-lock #btnRegretWrong.hidden {
       display: none !important;
@@ -941,6 +941,140 @@
     body.in-session-lock #btnNextCardAfterRate {
       font-size: 14.8px !important;
       border: none !important;
+    }
+
+    /* ==================== v41 苹果端背词页沉浸版式（仅 body.in-session-lock 生效 · 安卓端 0 改动） ==================== */
+    /* 1. 背词时收起问候头、搜索框、底部四栏导航，整屏留给卡片（点「← 返回」回首页即恢复） */
+    :root {
+      --session-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.in-session-lock #appMainShell > header,
+    body.in-session-lock #globalSearchWrap,
+    body.in-session-lock .bottom-float-nav {
+      display: none !important;
+    }
+    body.in-session-lock #appMainShell {
+      padding-top: 8px !important;
+    }
+    body.in-session-lock:not(.search-open) #sessionBounceScroller {
+      bottom: max(14px, var(--session-safe-bottom));
+    }
+    body.in-session-lock:not(.search-open) #sessionBounceInner {
+      padding: 12px 14px 2px;
+    }
+    body.in-session-lock #sessionCardBox {
+      padding: 16px 16px 16px !important;
+      border-radius: 28px;
+    }
+
+    /* 2. 背面：多出来的高度分给「词头区」和「解析与操作键之间」，三个色块按内容自然高度、等距排列，不再虚胖 */
+    body.in-session-lock #cardBackDetail {
+      justify-content: flex-start !important;
+    }
+    body.in-session-lock #backTopWordZone {
+      flex: 3 0 auto !important;
+      min-height: 100px;
+      max-height: 40vh;
+      padding-top: 10px !important;
+      padding-bottom: 14px !important;
+    }
+    body.in-session-lock #cardBackBottomStack {
+      flex: 1 0 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+    }
+    body.in-session-lock #cardBackScrollArea {
+      flex: 0 0 auto !important;
+      gap: 12px !important;
+    }
+    body.in-session-lock #cardBackScrollArea > .back-exp-card {
+      flex: 0 0 auto !important;
+      justify-content: flex-start !important;
+      padding: 13px 16px 14px !important;
+    }
+    body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child {
+      margin-bottom: 4px !important;
+    }
+    body.in-session-lock #cardBackScrollArea :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+      font-size: 13.5px !important;
+      line-height: 1.56 !important;
+    }
+    /* 长解析词条自动收紧一档（沿用 renderCurrentCard 的字数分档类名），超长仍可在卡片内顺滑微滚，绝不裁字 */
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight {
+      gap: 10px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight > .back-exp-card {
+      padding: 12px 16px 13px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra {
+      gap: 8px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra > .back-exp-card {
+      padding: 11px 15px 12px !important;
+    }
+    body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+      font-size: 12.5px !important;
+      line-height: 1.46 !important;
+    }
+    body.in-session-lock #cardRatingBar {
+      margin-top: auto !important;
+      padding-top: 16px !important;
+      gap: 10px !important;
+    }
+    body.in-session-lock #cardBottomActionRow {
+      gap: 10px !important;
+    }
+
+    /* iPad 等宽屏：解析正文与色块内边距放大一档，避免大屏上字小、留白空 */
+    @media (min-width: 640px) {
+      body.in-session-lock #cardBackScrollArea > .back-exp-card,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight > .back-exp-card,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra > .back-exp-card {
+        padding: 17px 22px 18px !important;
+      }
+      body.in-session-lock #cardBackScrollArea,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight,
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra {
+        gap: 16px !important;
+      }
+      body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child > span:first-child,
+      body.in-session-lock #cardBackScrollArea > .back-exp-card > :first-child:not(:has(*)) {
+        font-size: 14px !important;
+      }
+      body.in-session-lock #cardBackScrollArea :is(#cardTrapText, #cardMeaningText, #cardUsageText),
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-tight :is(#cardTrapText, #cardMeaningText, #cardUsageText),
+      body.in-session-lock #cardBackScrollArea.equal-gap-stack-ultra :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+        font-size: 16px !important;
+        line-height: 1.62 !important;
+      }
+      body.in-session-lock #sessionCardBox {
+        padding: 22px 24px 22px !important;
+      }
+    }
+
+    /* 3. 正面：词头在上半屏舒展居中，提示框与三键贴底，节奏与背面一致 */
+    body.in-session-lock #cardFrontPrompt {
+      padding-top: 6px !important;
+    }
+    body.in-session-lock #cardFrontPrompt > .flex-1 {
+      justify-content: center !important;
+      gap: 0 !important;
+    }
+    body.in-session-lock #frontWordZoneRel {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-bottom: 8px;
+    }
+    body.in-session-lock #cardFrontPrompt > .equal-gap-stack {
+      gap: 12px !important;
+      padding-top: 14px !important;
     }
   </style>
 </head>
@@ -982,7 +1116,7 @@
     </header>
 
     <!-- Global Search Bar -->
-    <div class="relative mb-2.5 sm:mb-4 shrink-0">
+    <div id="globalSearchWrap" class="relative mb-2.5 sm:mb-4 shrink-0">
       <input
         id="globalSearchInput"
         type="search"
@@ -11643,6 +11777,17 @@
           return;
         }
       }
+      // v41 苹果端背词沉浸版式下没有底部导航，底部是操作键：提示条改挂在顶栏正下方，绝不盖住按钮
+      if (currentView === "session" && document.body.classList.contains("in-session-lock")) {
+        var sTopBar = document.querySelector("#view-session .session-top-bar");
+        var sTopY = sTopBar ? sTopBar.getBoundingClientRect().bottom : 0;
+        if (sTopY > 0) {
+          el.style.bottom = "auto";
+          el.style.top = Math.round(sTopY + 8) + "px";
+          el.style.transform = "translate(-50%, 0)";
+          return;
+        }
+      }
       el.style.top = "auto";
       el.style.bottom = "";
       el.style.transform = "translate(-50%, 0)";
@@ -15886,7 +16031,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=40", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=43", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
