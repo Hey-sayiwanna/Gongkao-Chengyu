@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=61" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=61" />
+  <link rel="manifest" href="./manifest.json?v=62" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=62" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -1118,6 +1118,68 @@
     }
     body.ios-session #sessionProgressText {
       font-size: 14.5px !important;
+    }
+    /* v62：安卓背词页不要顶部搜索条（安卓浏览器自带地址栏和底栏，省出这一行，让整页一屏装下） */
+    body.android-session #sessionSearchWrap {
+      display: none !important;
+    }
+    body.android-session #sessionBounceInner {
+      padding-top: 10px;
+    }
+    /* v62：安卓浏览器有地址栏和底栏，可用高度矮。只在安卓、且高度不够时把背面收紧，保证一屏装下；高屏样子和苹果端一样 */
+    @media (max-height: 719px) {
+      body.android-session.in-session-lock #sessionBounceInner {
+        padding-top: 8px;
+        padding-bottom: 10px !important;
+      }
+      body.android-session #sessionBounceInner > .session-top-bar {
+        margin-bottom: 8px;
+      }
+      body.android-session.in-session-lock #sessionCardBox {
+        padding: 13px 14px 13px !important;
+      }
+      body.android-session.in-session-lock #backTopWordZone {
+        min-height: 84px;
+        padding-top: 4px !important;
+        padding-bottom: 8px !important;
+      }
+      body.android-session.in-session-lock #cardBackScrollArea:is(.equal-gap-stack, .equal-gap-stack-tight, .equal-gap-stack-ultra) {
+        gap: 8px !important;
+      }
+      body.android-session.in-session-lock #cardBackScrollArea:is(.equal-gap-stack, .equal-gap-stack-tight, .equal-gap-stack-ultra) > .back-exp-card {
+        padding: 10px 14px 11px !important;
+      }
+      body.android-session.in-session-lock #cardRatingBar {
+        padding-top: 10px !important;
+        gap: 12px !important;
+      }
+    }
+    @media (max-height: 669px) {
+      body.android-session.in-session-lock #cardBackScrollArea:is(.equal-gap-stack, .equal-gap-stack-tight, .equal-gap-stack-ultra) :is(#cardTrapText, #cardMeaningText, #cardUsageText) {
+        font-size: 12.5px !important;
+        line-height: 1.45 !important;
+      }
+      body.android-session.in-session-lock #cardBackScrollArea:is(.equal-gap-stack, .equal-gap-stack-tight, .equal-gap-stack-ultra) > .back-exp-card > :first-child {
+        margin-bottom: 2px !important;
+      }
+      body.android-session #cardWordTitle.text-\[31px\] {
+        font-size: 33px;
+      }
+      body.android-session.in-session-lock #backTopWordZone {
+        min-height: 76px;
+      }
+    }
+    @media (max-height: 649px) {
+      body.android-session.in-session-lock #sessionCardBox {
+        padding: 10px 12px 10px !important;
+      }
+      body.android-session.in-session-lock #cardBackScrollArea:is(.equal-gap-stack, .equal-gap-stack-tight, .equal-gap-stack-ultra) > .back-exp-card {
+        padding: 9px 13px 9px !important;
+      }
+      body.android-session.in-session-lock #cardRatingBar {
+        padding-top: 8px !important;
+        gap: 10px !important;
+      }
     }
     /* v61：苹果端背词页去掉「⚡ 剔除」，左边只留「返回 · 收藏」；左右两列等宽，「第几个 / 共几个」在屏幕正中间 */
     body.ios-session #view-session #btnSessionDismiss {
@@ -12260,9 +12322,17 @@
       return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     }
 
-    function shouldUseIosSingleScreenLock() {
-      return isTrueIosTouchWebKit() && window.innerHeight >= 740;
+    // v62 安卓手机 / 平板（浏览器或主屏幕应用）也用苹果端这套单屏背词页（右滑返回、顶部两行、整页一体）
+    function isAndroidTouchDevice() {
+      return /Android/i.test(String(navigator.userAgent || ""));
     }
+
+    function shouldUseIosSingleScreenLock() {
+      if (isTrueIosTouchWebKit()) return window.innerHeight >= 740;
+      if (isAndroidTouchDevice()) return window.innerHeight >= ANDROID_SESSION_MIN_H;
+      return false;
+    }
+    var ANDROID_SESSION_MIN_H = 520;
 
     function syncPillToStageTextCenter() {
       var stageEl = document.getElementById("cardFamiliarityStageText");
@@ -12433,6 +12503,7 @@
       var bodyEl = document.body;
       if (bodyEl.classList.contains("ios-session") === !!on) return;
       bodyEl.classList.toggle("ios-session", !!on);
+      bodyEl.classList.toggle("android-session", !!on && isAndroidTouchDevice());
       moveIosSessionChrome(!!on);
       if (!on) {
         var sInp = document.getElementById("sessionSearchInput");
@@ -16559,7 +16630,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=61", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=62", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
