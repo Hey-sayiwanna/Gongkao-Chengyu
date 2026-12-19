@@ -1,12 +1,12 @@
-const CACHE_NAME = "gongkao-idiom-pwa-v64";
+const CACHE_NAME = "gongkao-idiom-pwa-v66";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=64",
-  "./apple-touch-icon.png?v=64",
-  "./icon-192.png?v=64",
-  "./icon-512.png?v=64",
-  "./icon-maskable-512.png?v=64"
+  "./manifest.json?v=66",
+  "./apple-touch-icon.png?v=66",
+  "./icon-192.png?v=66",
+  "./icon-512.png?v=66",
+  "./icon-maskable-512.png?v=66"
 ];
 // Tailwind 样式脚本（外站）。<script> 不带 crossorigin，拿到的是「看不到内容」的 opaque 响应（状态码 0）：
 // 以前只缓存状态码 200 的，所以它从来没被存下来，每次冷启动都要重新下载，这是白屏的一大来源。现在专门把它存进本地。
