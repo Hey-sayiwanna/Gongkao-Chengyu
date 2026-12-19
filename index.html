@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=62" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=62" />
+  <link rel="manifest" href="./manifest.json?v=63" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=63" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -1370,6 +1370,94 @@
       gap: 12px !important;
       padding-top: 14px !important;
     }
+  
+    /* ==================== v63 卡片顶部单行极简布局（左专项标签 · 右「7格短条 + 熟悉度」胶囊） ==================== */
+    #familiarityBarRow.v63-top-single-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 26px;
+    }
+    #cardCategoryBadge.v63-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #familiarityRightPill.v63-fam-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(241, 245, 249, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    #cardFamiliarityBars.v63-fam-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+    }
+    #cardFamiliarityBars.v63-fam-bars > span {
+      display: inline-block;
+      width: 12px;
+      height: 5.5px;
+      border-radius: 999px;
+      transition: background-color 0.18s ease;
+    }
+    #cardFamiliarityBars.v63-fam-bars > span.v63-bar-empty {
+      background-color: rgba(203, 213, 225, 0.88);
+    }
+    #cardFamiliarityBars.v63-fam-bars > span.v63-bar-amber {
+      background-color: #f59e0b;
+    }
+    #cardFamiliarityBars.v63-fam-bars > span.v63-bar-indigo {
+      background-color: #6366f1;
+    }
+    #cardFamiliarityBars.v63-fam-bars > span.v63-bar-emerald {
+      background-color: #10b981;
+    }
+    .v63-fam-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+    html[data-theme="dark"] #familiarityRightPill.v63-fam-pill {
+      background: rgba(30, 41, 59, 0.82) !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+    }
+    html[data-theme="dark"] #cardFamiliarityBars.v63-fam-bars > span.v63-bar-empty {
+      background-color: rgba(71, 85, 105, 0.78) !important;
+    }
+    html[data-theme="dark"] .v63-fam-label {
+      color: #94a3b8 !important;
+    }
+    @media (max-width: 380px) {
+      #cardFamiliarityBars.v63-fam-bars {
+        gap: 3px;
+      }
+      #cardFamiliarityBars.v63-fam-bars > span {
+        width: 10px !important;
+        height: 5px;
+      }
+      #familiarityRightPill.v63-fam-pill {
+        padding: 0 8.5px;
+        gap: 5.5px;
+      }
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -1711,24 +1799,16 @@
           </div>
           <!-- Flashcard Box -->
           <div id="sessionCardBox" class="glass-card p-4 sm:p-6 flex flex-col justify-between">
-        <!-- 顶部公共两行：分类标签 + 熟悉度条 -->
+        <!-- v63 顶部单行：左侧专项标签 + 右侧「7格短条 + 熟悉度」胶囊 -->
         <div class="shrink-0">
-          <div class="flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span id="cardCategoryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-700 shrink-0 whitespace-nowrap">望文生义</span>
-              <span id="cardTagBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 truncate">高频考点</span>
+          <div id="familiarityBarRow" class="v63-top-single-row">
+            <span id="cardCategoryBadge" class="v63-cat-pill bg-rose-100 text-rose-700">望文生义</span>
+            <span id="cardTagBadge" class="hidden"></span>
+            <div id="familiarityRightPill" class="v63-fam-pill">
+              <div id="cardFamiliarityBars" class="v63-fam-bars" aria-label="记忆熟悉度阶梯"></div>
+              <span class="v63-fam-label">熟悉度</span>
+              <span id="cardFamiliarityStageText" class="hidden"></span>
             </div>
-            <button id="btnToggleFrontSentiment" type="button" class="btn-tap text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 whitespace-nowrap" title="切换是否在翻开解析前直接显示褒贬色彩">
-              🙈 自测褒贬
-            </button>
-          </div>
-
-          <div id="familiarityBarRow" class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-100/75 border border-slate-200/60 mt-2">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold text-slate-500">熟悉度</span>
-              <div id="cardFamiliarityBars" class="flex items-center gap-1" aria-label="记忆熟悉度阶梯"></div>
-            </div>
-            <span id="cardFamiliarityStageText" class="text-[11px] font-bold text-slate-600">新词初见</span>
           </div>
         </div>
 
@@ -12335,13 +12415,11 @@
     var ANDROID_SESSION_MIN_H = 520;
 
     function syncPillToStageTextCenter() {
-      var stageEl = document.getElementById("cardFamiliarityStageText");
       var famRow = document.getElementById("familiarityBarRow");
-      if (!stageEl || !famRow) return;
-      var stageRect = stageEl.getBoundingClientRect();
+      if (!famRow) return;
       var famRect = famRow.getBoundingClientRect();
-      if (!stageRect.width) return;
-      var stageCenterX = stageRect.left + stageRect.width / 2;
+      if (!famRect.width) return;
+      var stageCenterX = famRect.right - 38;
 
       // 1. 单成语横向胶囊：优先中心对齐「初识巩固 (1/7)」，并在窄屏/大字号下严守与第 4 个汉字至少 7px 安全间距（绝不压字！）
       var hPairs = [
@@ -12853,17 +12931,14 @@
 
     function renderFamiliarityBars(stage) {
       var box = document.getElementById("cardFamiliarityBars");
-      var txt = document.getElementById("cardFamiliarityStageText");
-      if (!box || !txt) return;
+      if (!box) return;
       box.innerHTML = "";
-      var activeColor = stage >= 6 ? "bg-emerald-500" : (stage >= 3 ? "bg-indigo-500" : "bg-amber-500");
+      var activeCls = stage >= 6 ? "v63-bar-emerald" : (stage >= 3 ? "v63-bar-indigo" : "v63-bar-amber");
       for (var s = 1; s <= 7; s++) {
         var seg = document.createElement("span");
-        seg.className = "inline-block w-3.5 sm:w-4 h-1.5 rounded-full transition-all " +
-          (s <= stage ? activeColor : "bg-slate-300/80");
+        seg.className = (s <= stage) ? activeCls : "v63-bar-empty";
         box.appendChild(seg);
       }
-      txt.textContent = getStageLabel(stage);
     }
 
     function buildFrontContextSnippet(item) {
@@ -13041,7 +13116,10 @@
         frontVertEl.innerHTML = vertHtml;
         frontVertEl.className = (state.showFrontSentiment && useVert ? "" : "hidden ") + "sentiment-vertical-pill " + sVis.cls;
       }
-      toggleSentBtn.textContent = state.showFrontSentiment ? "👁️ 已显褒贬" : "🙈 自测褒贬";
+      state.showFrontSentiment = false;
+      frontSentEl.classList.add("hidden");
+      if (frontVertEl) frontVertEl.classList.add("hidden");
+      if (toggleSentBtn) toggleSentBtn.textContent = "🙈 自测褒贬";
 
       var backSentBox = document.getElementById("cardSentimentBackBox");
       var backVertBox = document.getElementById("cardSentimentBackVertBox");
@@ -14125,7 +14203,7 @@
       }, { passive: true });
     })();
 
-    document.getElementById("btnToggleFrontSentiment").addEventListener("click", function () {
+    (document.getElementById("btnToggleFrontSentiment") || { addEventListener: function () {} }).addEventListener("click", function () {
       state.showFrontSentiment = !state.showFrontSentiment;
       saveState();
       if (sessionQueue[sessionIndex]) {
@@ -16630,7 +16708,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=62", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=63", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
