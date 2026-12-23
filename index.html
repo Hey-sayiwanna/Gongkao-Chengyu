@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=67" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=67" />
+  <link rel="manifest" href="./manifest.json?v=68" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=68" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -15557,6 +15557,39 @@
       };
     }
 
+    function validateBubeiRemotePayload(payload) {
+      var isPlainObj = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
+      if (!isPlainObj(payload)) {
+        throw new Error("云端账本数据格式无效，请稍后重试");
+      }
+      if (payload.schema !== undefined && payload.schema !== BUBEI_GIST_SCHEMA) {
+        throw new Error("云端账本版本标识不匹配，请稍后重试");
+      }
+      var st = payload.state;
+      if (!isPlainObj(st)) {
+        throw new Error("云端账本缺少有效学习数据，请稍后重试");
+      }
+      if (st.records !== undefined && !isPlainObj(st.records)) {
+        throw new Error("云端背词记录结构损坏，请稍后重试");
+      }
+      if (st.dismissed !== undefined && !isPlainObj(st.dismissed)) {
+        throw new Error("云端熟词记录结构损坏，请稍后重试");
+      }
+      if (st.favorites !== undefined && !isPlainObj(st.favorites)) {
+        throw new Error("云端收藏记录结构损坏，请稍后重试");
+      }
+      if (st.enrolledDict !== undefined && !isPlainObj(st.enrolledDict)) {
+        throw new Error("云端词书记录结构损坏，请稍后重试");
+      }
+      if (st.customWords !== undefined && !Array.isArray(st.customWords)) {
+        throw new Error("云端自定义词条结构损坏，请稍后重试");
+      }
+      if (st.wrongBook !== undefined && !Array.isArray(st.wrongBook)) {
+        throw new Error("云端错题本结构损坏，请稍后重试");
+      }
+      return payload;
+    }
+
     async function locateBubeiGist(token, cachedGistId) {
       if (cachedGistId) {
         var r0 = await callGithubGistApi(BUBEI_GIST_API_BASE + "/" + encodeURIComponent(cachedGistId), {
@@ -15564,45 +15597,74 @@
           headers: buildGistHeaders(token),
           cache: "no-store"
         });
-        if (r0.ok) {
-          var g0 = await r0.json();
-          if (g0 && g0.files && g0.files[BUBEI_GIST_FILENAME]) return g0;
-        }
         if (r0.status === 401) throw new Error("GitHub 令牌无效或已过期，请确认令牌有效且勾选了 gist 权限");
+        if (!r0.ok) throw new Error("读取云端账本失败 (HTTP " + r0.status + ")，请稍后重试");
+        var g0 = await r0.json();
+        if (!g0 || typeof g0 !== "object" || Array.isArray(g0) || !g0.files || !g0.files[BUBEI_GIST_FILENAME]) {
+          throw new Error("云端账本缺少同步文件 " + BUBEI_GIST_FILENAME + "，请检查后重试");
+        }
+        return g0;
       }
 
-      var listRes = await callGithubGistApi(BUBEI_GIST_API_BASE + "?per_page=100", {
-        method: "GET",
-        headers: buildGistHeaders(token),
-        cache: "no-store"
-      });
-      if (listRes.status === 401) throw new Error("GitHub 令牌无效或未勾选 gist 权限");
-      if (!listRes.ok) throw new Error("连接 GitHub 失败 (HTTP " + listRes.status + ")，请检查网络");
+      for (var page = 1; page <= 10; page++) {
+        var listRes = await callGithubGistApi(BUBEI_GIST_API_BASE + "?per_page=100&page=" + page, {
+          method: "GET",
+          headers: buildGistHeaders(token),
+          cache: "no-store"
+        });
+        if (listRes.status === 401) throw new Error("GitHub 令牌无效或未勾选 gist 权限");
+        if (!listRes.ok) throw new Error("连接 GitHub 失败 (HTTP " + listRes.status + ")，请稍后重试");
 
-      var gists = await listRes.json();
-      for (var i = 0; i < gists.length; i++) {
-        var g = gists[i];
-        if (g && g.files && g.files[BUBEI_GIST_FILENAME]) {
-          var detailRes = await callGithubGistApi(BUBEI_GIST_API_BASE + "/" + encodeURIComponent(g.id), {
-            method: "GET",
-            headers: buildGistHeaders(token),
-            cache: "no-store"
-          });
-          if (detailRes.ok) return await detailRes.json();
+        var gists = await listRes.json();
+        if (!Array.isArray(gists)) throw new Error("云端账本列表格式异常，请稍后重试");
+        for (var i = 0; i < gists.length; i++) {
+          var g = gists[i];
+          if (g && g.files && g.files[BUBEI_GIST_FILENAME]) {
+            if (!g.id) throw new Error("云端账本 ID 异常，请稍后重试");
+            var detailRes = await callGithubGistApi(BUBEI_GIST_API_BASE + "/" + encodeURIComponent(g.id), {
+              method: "GET",
+              headers: buildGistHeaders(token),
+              cache: "no-store"
+            });
+            if (detailRes.status === 401) throw new Error("GitHub 令牌无效或未勾选 gist 权限");
+            if (!detailRes.ok) throw new Error("读取云端账本详情失败 (HTTP " + detailRes.status + ")，请稍后重试");
+            var detailJson = await detailRes.json();
+            if (!detailJson || typeof detailJson !== "object" || Array.isArray(detailJson) || !detailJson.files || !detailJson.files[BUBEI_GIST_FILENAME]) {
+              throw new Error("云端账本缺少同步文件 " + BUBEI_GIST_FILENAME + "，请稍后重试");
+            }
+            return detailJson;
+          }
         }
+        if (gists.length < 100) break;
       }
       return null;
     }
 
     async function readBubeiGistPayload(gist) {
-      if (!gist || !gist.files || !gist.files[BUBEI_GIST_FILENAME]) return null;
-      var f = gist.files[BUBEI_GIST_FILENAME];
-      var raw = f.content || "";
-      if (f.truncated && f.raw_url) {
-        var r = await callGithubGistApi(f.raw_url, { method: "GET", cache: "no-store" });
-        if (r.ok) raw = await r.text();
+      if (!gist || !gist.files || !gist.files[BUBEI_GIST_FILENAME]) {
+        throw new Error("云端账本缺少同步文件 " + BUBEI_GIST_FILENAME + "，请稍后重试");
       }
-      return raw ? JSON.parse(raw) : null;
+      var f = gist.files[BUBEI_GIST_FILENAME];
+      var raw = "";
+      if (!f.truncated && typeof f.content === "string") {
+        raw = f.content;
+      } else if (f.raw_url) {
+        var r = await callGithubGistApi(f.raw_url, { method: "GET", cache: "no-store" });
+        if (!r.ok) throw new Error("读取云端完整账本失败 (HTTP " + r.status + ")，请稍后重试");
+        raw = await r.text();
+      } else {
+        throw new Error("云端账本已截断且缺少原文地址，请稍后重试");
+      }
+      if (!raw || !raw.trim()) {
+        throw new Error("云端账本内容为空，请稍后重试");
+      }
+      var parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        throw new Error("云端账本 JSON 解析失败，请稍后重试");
+      }
+      return validateBubeiRemotePayload(parsed);
     }
 
     function extractRemoteUpdatedMs(gist, payload) {
@@ -15730,22 +15792,6 @@
 
         var gistId = existing.id;
         var remotePayload = await readBubeiGistPayload(existing);
-        if (!remotePayload || !remotePayload.state) {
-          var initRes = await writeStateToGist(token, gistId, state, curDigest);
-          writeBubeiGistCfg({
-            token: token,
-            gistId: gistId,
-            lastUpAt: initRes.nowMs,
-            lastSyncedDigest: curDigest,
-            lastRemoteDigest: curDigest,
-            lastRemoteUpdatedMs: initRes.nowMs,
-            lastPromptedRemoteDigest: curDigest
-          });
-          refreshAllViews();
-          showGistFeedback("✓ 已初始化云端账本（" + formatSyncClock(initRes.nowMs) + "）", false);
-          showToast("⬆️ 本机记忆已上传云端");
-          return;
-        }
 
         var remoteNorm = normalizeIncomingState(remotePayload.state);
         var remoteDigest = String(remotePayload.digest || "") || computeIdiomStateDigest(remoteNorm);
@@ -15830,11 +15876,10 @@
           : mergeIdiomStates(state, remoteNorm);
         var mergedDigest = computeIdiomStateDigest(merged);
 
-        state = merged;
-        saveState({ fromCloudSync: true });
-
         if (mergedDigest === remoteDigest) {
           // 合并后与云端完全一致（说明本机完全是云端的旧子集）-> 仅拉取即可，免写接口
+          state = merged;
+          saveState({ fromCloudSync: true });
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15853,8 +15898,10 @@
           showToast("⬇️ 已自动同步云端最新进度（已背 " + subSum.learned + " 词）");
           if (currentView === "home") maybeAutoPromptYesterdayReview();
         } else {
-          // 合并结果含本机新增/较新记忆 -> 回写云端使双端完全对齐
+          // 合并结果含本机新增/较新记忆 -> 回写云端成功后再落盘本机，确保异常时双端零改动
           var pushMergedRes = await writeStateToGist(token, gistId, merged, mergedDigest);
+          state = merged;
+          saveState({ fromCloudSync: true });
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15926,15 +15973,15 @@
         var mergedState = state;
         var gistId = existing ? existing.id : "";
         if (existing) {
-          var remotePayload = await readBubeiGistPayload(existing).catch(function () { return null; });
-          if (remotePayload && remotePayload.state) {
-            mergedState = mergeIdiomStates(normalizeIncomingState(remotePayload.state), state);
-            state = mergedState;
-            saveState({ fromCloudSync: true });
-          }
+          var remotePayload = await readBubeiGistPayload(existing);
+          mergedState = mergeIdiomStates(normalizeIncomingState(remotePayload.state), state);
         }
         var finalDigest = computeIdiomStateDigest(mergedState);
         var wr = await writeStateToGist(token, gistId, mergedState, finalDigest);
+        if (existing) {
+          state = mergedState;
+          saveState({ fromCloudSync: true });
+        }
         writeBubeiGistCfg({
           token: token,
           gistId: wr.gistId,
@@ -15947,11 +15994,14 @@
         var tkPanelDone = document.getElementById("gistTokenPanel");
         if (tkPanelDone) tkPanelDone.removeAttribute("data-manual-open");
         refreshAllViews();
+        syncActiveSessionUiSafely();
         showGistFeedback("✓ 上传合并成功（" + formatSyncClock(wr.nowMs) + "）：共已背 " + wr.summary.learned + " 词 · 收藏 " + wr.summary.fav, false);
         showToast("⬆️ 已上传并同步云端（已背 " + wr.summary.learned + " 词）");
       } catch (err) {
         bubeiLastSyncError = true;
-        showGistFeedback("⚠️ " + (err && err.message ? err.message : "上传失败，请检查网络或令牌权限"), true);
+        var upErrMsg = (err && err.message) ? err.message : "上传失败，请检查网络后重试";
+        showGistFeedback("⚠️ " + upErrMsg, true);
+        showToast("⚠️ " + upErrMsg);
       } finally {
         bubeiSyncInFlight = false;
         setAllSyncButtonsDisabled(false);
@@ -16018,7 +16068,9 @@
         maybeAutoPromptYesterdayReview();
       } catch (err) {
         bubeiLastSyncError = true;
-        showGistFeedback("⚠️ " + (err && err.message ? err.message : "下载失败，请检查网络或令牌权限"), true);
+        var downErrMsg = (err && err.message) ? err.message : "拉取失败，请检查网络后重试";
+        showGistFeedback("⚠️ " + downErrMsg, true);
+        showToast("⚠️ " + downErrMsg);
       } finally {
         bubeiSyncInFlight = false;
         setAllSyncButtonsDisabled(false);
@@ -16716,7 +16768,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=67", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=68", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
