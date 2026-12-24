@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=68" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=68" />
+  <link rel="manifest" href="./manifest.json?v=69" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=69" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -11896,9 +11896,94 @@
 
     var state = loadState();
 
+    // ---- 云同步期间的本机修改保护 ----
+    // 本机修改计数：背词 / 收藏 / 剔除 / 错题 / 自定义词 / 设置 / 导入 / 重置，每次保存加 1（云同步写回本机的不算）。
+    // 上传前记下当时的数，响应回来后对不上，就说明等待期间本机又改过，不能再用上传前的旧快照覆盖本机。
+    var bubeiLocalRev = 0;
+    // 本机同步日志（只存在这台设备，不进云端账本）。云端账本没有删除标记、合并是取并集，
+    // 所以从开始同步、到确认两端一致为止（中途失败也算没完），在本机删掉的条目要单独记下来，
+    // 下一轮合并时照样删掉，避免被云端旧数据带回来。
+    // upDigest：已经发出、但本机还没确认落定的那次上传的指纹。
+    var BUBEI_SYNC_JOURNAL_KEY = "bubei_chengyu_sync_journal_v1";
+    var BUBEI_ACC_KEYS = ["lastRealAcc", "lastTrapAcc", "lastSentAcc"];
+    var bubeiSyncJournal = loadBubeiSyncJournal();
+    var bubeiSeenKeys = bubeiSyncJournal ? listBubeiStateKeys(state) : null;
+
+    function loadBubeiSyncJournal() {
+      try {
+        var j = JSON.parse(window.localStorage.getItem(BUBEI_SYNC_JOURNAL_KEY) || "null");
+        return j && typeof j === "object" && j.removed && typeof j.removed === "object" ? j : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function persistBubeiSyncJournal() {
+      try {
+        if (bubeiSyncJournal) window.localStorage.setItem(BUBEI_SYNC_JOURNAL_KEY, JSON.stringify(bubeiSyncJournal));
+        else window.localStorage.removeItem(BUBEI_SYNC_JOURNAL_KEY);
+      } catch (e) {}
+    }
+
+    // 列出当前状态里所有“可能被删掉”的条目，形如 favorites/词条id
+    function listBubeiStateKeys(st) {
+      var out = {};
+      ["records", "dismissed", "favorites", "enrolledDict"].forEach(function (f) {
+        Object.keys(st[f] || {}).forEach(function (id) { if (st[f][id]) out[f + "/" + id] = true; });
+      });
+      (st.wrongBook || []).forEach(function (w) { if (w) out["wrongBook/" + String(w.id || w.stem)] = true; });
+      BUBEI_ACC_KEYS.forEach(function (k) { if (typeof st[k] === "number") out["acc/" + k] = true; });
+      return out;
+    }
+
+    function openBubeiSyncJournal() {
+      if (!bubeiSyncJournal) bubeiSyncJournal = { upDigest: "", removed: {} };
+      bubeiSeenKeys = listBubeiStateKeys(state);
+      persistBubeiSyncJournal();
+    }
+
+    function closeBubeiSyncJournal() {
+      bubeiSyncJournal = null;
+      bubeiSeenKeys = null;
+      persistBubeiSyncJournal();
+    }
+
+    function noteBubeiLocalChange() {
+      bubeiLocalRev += 1;
+      if (!bubeiSyncJournal) return;
+      var now = listBubeiStateKeys(state);
+      var removed = bubeiSyncJournal.removed;
+      Object.keys(bubeiSeenKeys || {}).forEach(function (k) { if (!now[k]) removed[k] = Date.now(); });
+      Object.keys(removed).forEach(function (k) { if (now[k]) delete removed[k]; }); // 删了又加回来的，以现在为准
+      bubeiSeenKeys = now;
+      persistBubeiSyncJournal();
+    }
+
+    // 合并结果里去掉同步期间本机已经删掉的条目；背词记录若别的设备在删除之后又背过，则保留
+    function dropLocallyRemoved(merged) {
+      var removed = bubeiSyncJournal ? bubeiSyncJournal.removed : {};
+      var now = listBubeiStateKeys(state);
+      Object.keys(removed).forEach(function (k) {
+        if (now[k]) return;
+        var cut = k.indexOf("/");
+        var field = k.slice(0, cut);
+        var id = k.slice(cut + 1);
+        if (field === "acc") {
+          merged[id] = null;
+        } else if (field === "wrongBook") {
+          merged.wrongBook = merged.wrongBook.filter(function (w) { return String(w.id || w.stem) !== id; });
+        } else if (merged[field] && merged[field][id]) {
+          if (field === "records" && Number(merged.records[id].updatedAt || 0) > Number(removed[k])) return;
+          delete merged[field][id];
+        }
+      });
+      return merged;
+    }
+
     function saveState(opts) {
       if (!opts || !opts.fromCloudSync) {
         state.localUpdatedAt = Date.now();
+        noteBubeiLocalChange();
       }
       memoryStoreFallback = state;
       try {
@@ -15116,6 +15201,8 @@
     var bubeiSyncInFlight = false;
     var bubeiLastSyncError = false;
     var bubeiLastPassiveCheckMs = 0;
+    var bubeiSyncSeq = 0;        // 第几次同步：后台检测的旧响应晚到时，用它判断结果是否已经过时
+    var bubeiSyncRetryCount = 0; // 因“同步期间又有修改”连续自动重来的次数
 
     function readBubeiGistCfg() {
       try {
@@ -15324,6 +15411,12 @@
           if (remoteEffMs > localEffMs) remoteHasNew = true;
           else localAheadFirstBoot = true;
         }
+      }
+
+      // 上次上传还没落定：本机一定还有内容要同步；云端那份如果就是本机自己刚传的，不算「云端有更新」
+      if (bubeiSyncJournal && bubeiSyncJournal.upDigest) {
+        localChanged = true;
+        if (cfg.lastRemoteDigest === bubeiSyncJournal.upDigest) remoteHasNew = false;
       }
 
       var lastTs = Math.max(cfg.lastUpAt || 0, cfg.lastDownAt || 0);
@@ -15719,6 +15812,41 @@
       }
     }
 
+    // 上传：内容先复制成独立快照（之后本机再怎么改都不影响它），并记下此刻的本机修改计数。
+    // 返回 stale=true 表示等待响应期间本机又有修改，调用方不得用这份快照覆盖本机。
+    async function uploadBubeiSnapshot(token, gistId, targetState, digest) {
+      var snapshot = JSON.parse(JSON.stringify(targetState));
+      var snapshotRev = bubeiLocalRev;
+      if (bubeiSyncJournal) {
+        bubeiSyncJournal.upDigest = digest;
+        persistBubeiSyncJournal();
+      }
+      var res = await writeStateToGist(token, gistId, snapshot, digest);
+      res.snapshot = snapshot;
+      res.stale = bubeiLocalRev !== snapshotRev;
+      return res;
+    }
+
+    // 上传期间本机又有修改：本机原样保留，只登记云端现状（不登记为已同步），稍后重新读取云端再合并
+    function keepLocalAndResyncLater(token, digest, res) {
+      writeBubeiGistCfg({
+        token: token,
+        gistId: res.gistId,
+        lastRemoteDigest: digest,
+        lastRemoteUpdatedMs: res.nowMs,
+        lastPromptedRemoteDigest: digest
+      });
+      refreshAllViews();
+      if (bubeiSyncRetryCount < 5) {
+        bubeiSyncRetryCount += 1;
+        showGistFeedback("🔄 同步期间本机又有新修改，已全部保留，正在重新读取云端合并…", false);
+        setTimeout(function () { handleBubeiSmartSync(true); }, 400);
+      } else {
+        showGistFeedback("🔄 同步期间本机一直有新修改，已全部保留在本机，请稍后再点一次同步", false);
+        showToast("本机一直有新修改，已保留，请稍后再点一次同步");
+      }
+    }
+
     function syncActiveSessionUiSafely() {
       if (currentView === "session" && sessionQueue && sessionQueue[sessionIndex]) {
         var curItem = sessionQueue[sessionIndex];
@@ -15742,8 +15870,9 @@
     }
 
     // 核心：一键智能云同步（自动比对本机与云端版本：本机新则上传，云端新则拉取，双端皆改则无损合并）
-    async function handleBubeiSmartSync() {
+    async function handleBubeiSmartSync(isRetry) {
       if (bubeiSyncInFlight) return;
+      if (isRetry !== true) bubeiSyncRetryCount = 0;
       var tkInput = document.getElementById("inputGistToken");
       var cfg = readBubeiGistCfg();
       var token = String((tkInput && tkInput.value) || cfg.token || "").trim();
@@ -15759,6 +15888,8 @@
       }
 
       bubeiSyncInFlight = true;
+      bubeiSyncSeq += 1;
+      openBubeiSyncJournal();
       bubeiLastSyncError = false;
       setAllSyncButtonsDisabled(true);
       var btnSmart = document.getElementById("btnGistSmartSync");
@@ -15767,12 +15898,17 @@
       renderGistSyncPanel();
 
       try {
-        var curDigest = computeIdiomStateDigest(state);
         var existing = await locateBubeiGist(token, cfg.gistId || "");
+        var remotePayload = existing ? await readBubeiGistPayload(existing) : null;
+        // 本机指纹必须等云端全部读完再算：读取期间本机可能又改过，不能拿请求前的旧指纹做判断。
+        // 从这里到「写回本机」或「生成上传快照」之间没有 await，不会再插进别的修改
+        var curDigest = computeIdiomStateDigest(state);
 
         // 情形 1：云端尚无账本 -> 首次创建并上传本机记录
         if (!existing) {
-          var createdRes = await writeStateToGist(token, "", state, curDigest);
+          var createdRes = await uploadBubeiSnapshot(token, "", state, curDigest);
+          if (createdRes.stale) { keepLocalAndResyncLater(token, curDigest, createdRes); return; }
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
             gistId: createdRes.gistId,
@@ -15791,7 +15927,6 @@
         }
 
         var gistId = existing.id;
-        var remotePayload = await readBubeiGistPayload(existing);
 
         var remoteNorm = normalizeIncomingState(remotePayload.state);
         var remoteDigest = String(remotePayload.digest || "") || computeIdiomStateDigest(remoteNorm);
@@ -15803,6 +15938,7 @@
 
         // 情形 2：本机与云端指纹完全一致 -> 无需重复上传/下载
         if (curDigest === remoteDigest) {
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15822,12 +15958,15 @@
         }
 
         var hasBase = !!cfg.lastSyncedDigest;
-        var localChanged = hasBase ? (curDigest !== cfg.lastSyncedDigest) : false;
+        // 上次上传还没落定（响应丢失，或等待期间本机又改过）时，一律当作本机有改动，绝不走情形 4 用云端整份替换本机
+        var localChanged = hasBase ? (curDigest !== cfg.lastSyncedDigest || !!bubeiSyncJournal.upDigest) : false;
         var remoteChanged = hasBase ? (remoteDigest !== cfg.lastSyncedDigest) : false;
 
         // 情形 3：仅本机更新、云端未动 -> 直接将本机最新状态上传覆盖云端（忠实保留新增背词与取消收藏/恢复操作）
         if (hasBase && localChanged && !remoteChanged) {
-          var upOnlyRes = await writeStateToGist(token, gistId, state, curDigest);
+          var upOnlyRes = await uploadBubeiSnapshot(token, gistId, state, curDigest);
+          if (upOnlyRes.stale) { keepLocalAndResyncLater(token, curDigest, upOnlyRes); return; }
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15849,6 +15988,7 @@
         if (hasBase && !localChanged && remoteChanged) {
           state = remoteNorm;
           saveState({ fromCloudSync: true });
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15871,15 +16011,16 @@
 
         // 情形 5：双端各自都有新背词，或首次跨版本配对 -> 按时间戳确定主次并逐词无损合并
         var localIsNewerOverall = (localEffMs >= remoteEffMs);
-        var merged = localIsNewerOverall
+        var merged = dropLocallyRemoved(localIsNewerOverall
           ? mergeIdiomStates(remoteNorm, state)
-          : mergeIdiomStates(state, remoteNorm);
+          : mergeIdiomStates(state, remoteNorm));
         var mergedDigest = computeIdiomStateDigest(merged);
 
         if (mergedDigest === remoteDigest) {
           // 合并后与云端完全一致（说明本机完全是云端的旧子集）-> 仅拉取即可，免写接口
           state = merged;
           saveState({ fromCloudSync: true });
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15899,9 +16040,11 @@
           if (currentView === "home") maybeAutoPromptYesterdayReview();
         } else {
           // 合并结果含本机新增/较新记忆 -> 回写云端成功后再落盘本机，确保异常时双端零改动
-          var pushMergedRes = await writeStateToGist(token, gistId, merged, mergedDigest);
-          state = merged;
+          var pushMergedRes = await uploadBubeiSnapshot(token, gistId, merged, mergedDigest);
+          if (pushMergedRes.stale) { keepLocalAndResyncLater(token, mergedDigest, pushMergedRes); return; }
+          state = pushMergedRes.snapshot;
           saveState({ fromCloudSync: true });
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
             gistId: gistId,
@@ -15948,6 +16091,7 @@
     // 保留手动「仅上传合并」与「仅拉取合并」作为「桌面与同步」页兜底按钮
     async function handleBubeiGistUpload() {
       if (bubeiSyncInFlight) return;
+      bubeiSyncRetryCount = 0;
       var btnUp = document.getElementById("btnGistUpload");
       var tkInput = document.getElementById("inputGistToken");
       var cfg = readBubeiGistCfg();
@@ -15962,6 +16106,8 @@
       }
 
       bubeiSyncInFlight = true;
+      bubeiSyncSeq += 1;
+      openBubeiSyncJournal();
       bubeiLastSyncError = false;
       setAllSyncButtonsDisabled(true);
       var origLabel = btnUp.textContent;
@@ -15974,14 +16120,16 @@
         var gistId = existing ? existing.id : "";
         if (existing) {
           var remotePayload = await readBubeiGistPayload(existing);
-          mergedState = mergeIdiomStates(normalizeIncomingState(remotePayload.state), state);
+          mergedState = dropLocallyRemoved(mergeIdiomStates(normalizeIncomingState(remotePayload.state), state));
         }
         var finalDigest = computeIdiomStateDigest(mergedState);
-        var wr = await writeStateToGist(token, gistId, mergedState, finalDigest);
+        var wr = await uploadBubeiSnapshot(token, gistId, mergedState, finalDigest);
+        if (wr.stale) { keepLocalAndResyncLater(token, finalDigest, wr); return; }
         if (existing) {
-          state = mergedState;
+          state = wr.snapshot;
           saveState({ fromCloudSync: true });
         }
+        closeBubeiSyncJournal();
         writeBubeiGistCfg({
           token: token,
           gistId: wr.gistId,
@@ -16026,6 +16174,8 @@
       }
 
       bubeiSyncInFlight = true;
+      bubeiSyncSeq += 1;
+      openBubeiSyncJournal();
       bubeiLastSyncError = false;
       setAllSyncButtonsDisabled(true);
       var origLabel = btnDown.textContent;
@@ -16044,9 +16194,11 @@
         var remoteNorm = normalizeIncomingState(remotePayload.state);
         var remoteDigest = computeIdiomStateDigest(remoteNorm);
         var remoteEffMs = extractRemoteUpdatedMs(existing, remotePayload);
-        state = mergeIdiomStates(state, remoteNorm);
+        state = dropLocallyRemoved(mergeIdiomStates(state, remoteNorm));
         saveState({ fromCloudSync: true });
         var afterDigest = computeIdiomStateDigest(state);
+        if (afterDigest === remoteDigest) closeBubeiSyncJournal();
+        else bubeiSeenKeys = listBubeiStateKeys(state);
         var now = Date.now();
         writeBubeiGistCfg({
           token: token,
@@ -16088,11 +16240,14 @@
         var now = Date.now();
         if (!forceNow && (now - bubeiLastPassiveCheckMs) < 45000) return;
         bubeiLastPassiveCheckMs = now;
+        var seqAtStart = bubeiSyncSeq;
 
         var existing = await locateBubeiGist(cfg.token, cfg.gistId || "");
         if (!existing) return;
         var remotePayload = await readBubeiGistPayload(existing);
         if (!remotePayload || !remotePayload.state) return;
+        // 等待期间已经开始过一次正式同步：手里这份云端内容可能是旧的，丢掉不用
+        if (bubeiSyncInFlight || seqAtStart !== bubeiSyncSeq) return;
 
         var remoteNorm = normalizeIncomingState(remotePayload.state);
         var remoteDigest = computeIdiomStateDigest(remoteNorm);
@@ -16100,6 +16255,7 @@
         var curDigest = computeIdiomStateDigest(state);
 
         if (remoteDigest === curDigest) {
+          closeBubeiSyncJournal();
           writeBubeiGistCfg({
             gistId: existing.id,
             lastSyncedDigest: curDigest,
@@ -16768,7 +16924,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=68", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=69", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
