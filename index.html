@@ -34,8 +34,8 @@
     })();
   </script>
   <title>不背成语</title>
-  <link rel="manifest" href="./manifest.json?v=69" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=69" />
+  <link rel="manifest" href="./manifest.json?v=70" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=70" />
   <script>window.__GONGKAO_LOCAL_DICT_URL = "./idiom_full_dict.json";</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%237b342d'/%3E%3Ccircle cx='60' cy='34' r='22' fill='none' stroke='%23ff6a00' stroke-width='4.5'/%3E%3Ctext x='60' y='42' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ff6a00'%3E成%3C/text%3E%3Ccircle cx='60' cy='86' r='24' fill='%23ff6a00'/%3E%3Ctext x='60' y='94' font-size='23' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E语%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -11849,6 +11849,7 @@
         newBatchSize: 20,
         reviewBatchSize: 20,
         enableDailyPopup: true,
+        marks: {},         // { "favorites/词条id": 时间 } 每个条目最后一次操作的时间：正数=加上/改动，负数=删掉（见 noteBubeiLocalChange）
         localUpdatedAt: 0
       };
     }
@@ -11888,102 +11889,248 @@
         base.reviewBatchSize = (!isNaN(rb) && rb >= 1 && rb <= 500) ? rb : 20;
         base.enableDailyPopup = typeof parsed.enableDailyPopup === "boolean" ? parsed.enableDailyPopup : true;
         base.localUpdatedAt = Number(parsed.localUpdatedAt || 0);
+        base.marks = cleanBubeiMarks(parsed.marks, base);
         return base;
       } catch (e) {
         return memoryStoreFallback || createInitialState();
       }
     }
 
+    // 参与「谁最后操作听谁的」的内容：收藏 / 剔除 / 词库 / 错题 / 背词记录 / 设置与正确率
+    var BUBEI_FLAG_FIELDS = ["favorites", "dismissed", "enrolledDict"];
+    var BUBEI_SET_KEYS = ["lastRealAcc", "lastTrapAcc", "lastSentAcc", "showFrontSentiment", "newBatchSize", "reviewBatchSize", "enableDailyPopup"];
+
+    // 列出一份状态里的所有条目：键形如 favorites/词条id，值用来判断内容有没有变
+    function listBubeiEntries(st) {
+      var out = {};
+      BUBEI_FLAG_FIELDS.forEach(function (f) {
+        Object.keys(st[f] || {}).forEach(function (id) { if (st[f][id]) out[f + "/" + id] = 1; });
+      });
+      Object.keys(st.records || {}).forEach(function (id) {
+        if (st.records[id]) out["records/" + id] = Number(st.records[id].updatedAt || 0);
+      });
+      (st.wrongBook || []).forEach(function (w) {
+        if (w) out["wrongBook/" + String(w.id || w.stem)] = "chosen:" + String(w.chosen);
+      });
+      BUBEI_SET_KEYS.forEach(function (k) { out["set/" + k] = String(st[k]); });
+      return out;
+    }
+
+    // 只留下和实际内容对得上的标记（标着“加上”却没有、标着“删掉”却还在的，一律不可信）
+    function cleanBubeiMarks(marks, st) {
+      var out = {};
+      if (!marks || typeof marks !== "object" || Array.isArray(marks)) return out;
+      var entries = listBubeiEntries(st);
+      Object.keys(marks).forEach(function (k) {
+        var t = Number(marks[k]);
+        if (isFinite(t) && t !== 0 && (t > 0) === (k in entries)) out[k] = t;
+      });
+      return out;
+    }
+
     var state = loadState();
 
-    // ---- 云同步期间的本机修改保护 ----
-    // 本机修改计数：背词 / 收藏 / 剔除 / 错题 / 自定义词 / 设置 / 导入 / 重置，每次保存加 1（云同步写回本机的不算）。
-    // 上传前记下当时的数，响应回来后对不上，就说明等待期间本机又改过，不能再用上传前的旧快照覆盖本机。
+    // ---- 云同步的两道保护 ----
+    // 1. 本机修改计数：背词 / 收藏 / 剔除 / 错题 / 自定义词 / 设置 / 导入 / 重置，每次保存加 1（云同步写回本机的不算）。
+    //    上传前记下当时的数，响应回来后对不上，就说明等待期间本机又改过，不能再用上传前的旧快照覆盖本机。
+    // 2. 操作标记 state.marks：每个条目最后一次操作的时间，随账本一起同步。合并时谁最后操作听谁的，
+    //    所以删掉的不会被另一台的旧数据带回来，新加的也不会因为两台设备撞在一起上传而丢掉。
+    //    旧版本留下的、没有标记的条目仍按原来的规则合并。
     var bubeiLocalRev = 0;
-    // 本机同步日志（只存在这台设备，不进云端账本）。云端账本没有删除标记、合并是取并集，
-    // 所以从开始同步、到确认两端一致为止（中途失败也算没完），在本机删掉的条目要单独记下来，
-    // 下一轮合并时照样删掉，避免被云端旧数据带回来。
-    // upDigest：已经发出、但本机还没确认落定的那次上传的指纹。
+    var bubeiSeen = { entries: listBubeiEntries(state), marks: state.marks };
+    // 本机同步日志（只存在这台设备，不进云端账本）
+    // upDigest：已经发出、但本机还没确认落定的那次上传的指纹；settledAt：最近一次确认两端一致的时间，此前的操作都已送达
     var BUBEI_SYNC_JOURNAL_KEY = "bubei_chengyu_sync_journal_v1";
-    var BUBEI_ACC_KEYS = ["lastRealAcc", "lastTrapAcc", "lastSentAcc"];
     var bubeiSyncJournal = loadBubeiSyncJournal();
-    var bubeiSeenKeys = bubeiSyncJournal ? listBubeiStateKeys(state) : null;
+    // 这台设备从什么时候开始有操作标记：更早的背词记录如果云端没有，可能是旧版本重置掉的，按原规则听云端
+    var bubeiMarksSince = loadBubeiMarksSince();
+
+    function loadBubeiMarksSince() {
+      var key = "bubei_chengyu_marks_since_v1";
+      try {
+        var t = Number(window.localStorage.getItem(key) || 0);
+        if (t > 0) return t;
+        t = Date.now();
+        window.localStorage.setItem(key, String(t));
+        return t;
+      } catch (e) {
+        return 0;
+      }
+    }
 
     function loadBubeiSyncJournal() {
       try {
         var j = JSON.parse(window.localStorage.getItem(BUBEI_SYNC_JOURNAL_KEY) || "null");
-        return j && typeof j === "object" && j.removed && typeof j.removed === "object" ? j : null;
+        if (!j || typeof j !== "object") return { upDigest: "", settledAt: 0 };
+        var kept = { upDigest: String(j.upDigest || ""), settledAt: Number(j.settledAt || 0) };
+        if (j.removed) {
+          // v69 单独记的“同步期间删掉的条目”转成操作标记，先存好状态、再改写日志
+          Object.keys(j.removed).forEach(function (k) {
+            var t = Number(j.removed[k]) || 0;
+            var isSet = k.indexOf("acc/") === 0;
+            var key = isSet ? "set/" + k.slice(4) : k;
+            if (t > Math.abs(state.marks[key] || 0) && (isSet || !(key in bubeiSeen.entries))) state.marks[key] = isSet ? t : -t;
+          });
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.localStorage.setItem(BUBEI_SYNC_JOURNAL_KEY, JSON.stringify(kept));
+        }
+        return kept;
       } catch (e) {
-        return null;
+        return { upDigest: "", settledAt: 0 };
       }
     }
 
     function persistBubeiSyncJournal() {
       try {
-        if (bubeiSyncJournal) window.localStorage.setItem(BUBEI_SYNC_JOURNAL_KEY, JSON.stringify(bubeiSyncJournal));
-        else window.localStorage.removeItem(BUBEI_SYNC_JOURNAL_KEY);
+        window.localStorage.setItem(BUBEI_SYNC_JOURNAL_KEY, JSON.stringify(bubeiSyncJournal));
       } catch (e) {}
     }
 
-    // 列出当前状态里所有“可能被删掉”的条目，形如 favorites/词条id
-    function listBubeiStateKeys(st) {
-      var out = {};
-      ["records", "dismissed", "favorites", "enrolledDict"].forEach(function (f) {
-        Object.keys(st[f] || {}).forEach(function (id) { if (st[f][id]) out[f + "/" + id] = true; });
+    // 已确认两端一致
+    function closeBubeiSyncJournal() {
+      var at = Date.now();
+      Object.keys(state.marks).forEach(function (k) { at = Math.max(at, Math.abs(state.marks[k])); });
+      bubeiSyncJournal = { upDigest: "", settledAt: at };
+      persistBubeiSyncJournal();
+    }
+
+    // 本机每次保存时，和上一次的内容比一遍，给变动的条目记下操作时间。
+    // 时间保证比这个条目已有的标记大，即使两台设备的时钟差几分钟，后做的操作也不会输给先做的。
+    function noteBubeiLocalChange() {
+      bubeiLocalRev += 1;
+      var prev = bubeiSeen.entries;
+      var now = listBubeiEntries(state);
+      var marks = Object.assign({}, bubeiSeen.marks); // 重置、导入会换掉整个 state，标记以上一次记住的为准
+      var stamp = Date.now();
+      Object.keys(prev).forEach(function (k) {
+        if (k in now) return;
+        var floor = k.indexOf("records/") === 0 ? prev[k] : 0;
+        marks[k] = -Math.max(stamp, Math.abs(marks[k] || 0) + 1, floor + 1);
       });
-      (st.wrongBook || []).forEach(function (w) { if (w) out["wrongBook/" + String(w.id || w.stem)] = true; });
-      BUBEI_ACC_KEYS.forEach(function (k) { if (typeof st[k] === "number") out["acc/" + k] = true; });
+      Object.keys(now).forEach(function (k) {
+        if (now[k] === prev[k]) return;
+        if (k.indexOf("records/") === 0) {
+          // 背词记录自带 updatedAt，平时不用另记标记；只保证新的比旧的大
+          var rec = state.records[k.slice(8)];
+          var recFloor = Math.max(prev[k] || 0, marks[k] || 0);
+          if (k in prev && now[k] <= recFloor) now[k] = rec.updatedAt = recFloor + 1;
+          if (marks[k] < 0) {
+            if (now[k] > -marks[k]) delete marks[k];
+            else marks[k] = Math.max(stamp, -marks[k] + 1);
+          }
+          return;
+        }
+        marks[k] = Math.max(stamp, Math.abs(marks[k] || 0) + 1);
+      });
+      state.marks = marks;
+      bubeiSeen = { entries: now, marks: marks };
+    }
+
+    // 同步用的合并。先按原规则（mergeIdiomStates）取并集，再逐条决定去留：
+    // - 任一边有操作标记的条目：谁的操作更晚听谁的；
+    // - 两边都没有标记的老条目，看 mode：
+    //     "local" 云端自上次同步后没变过 -> 听本机；"cloud" 本机没变过 -> 听云端；"union" 两边都变过或首次配对 -> 取并集（原规则）。
+    // settledMs > 0 表示云端这份是没有标记功能的旧版本写的：早于上次同步的本机标记已经送达过，不再拿来推翻它。
+    function mergeBubeiForSync(local, remote, mode, localIsNewer, settledMs) {
+      var out = mode === "local"
+        ? Object.assign(createInitialState(), local)
+        : (mode === "union" && localIsNewer ? mergeIdiomStates(remote, local) : mergeIdiomStates(local, remote));
+      var inL = listBubeiEntries(local);
+      var inR = listBubeiEntries(remote);
+      var markL = local.marks || {};
+      var markR = remote.marks || {};
+      var marks = {};
+      var wrongPick = {};
+      Object.keys(Object.assign({}, inL, inR, markL, markR)).forEach(function (k) {
+        var cutAt = k.indexOf("/");
+        var field = k.slice(0, cutAt);
+        var id = k.slice(cutAt + 1);
+        var a = Number(markL[k] || 0);
+        var b = Number(markR[k] || 0);
+        if (settledMs && Math.abs(a) <= settledMs) a = 0;
+
+        if (mode === "local") {
+          // 本机就是在云端这份的基础上改出来的：内容全听本机，只把标记补齐
+          var top = Math.abs(a) >= Math.abs(b) ? a : b;
+          if (top) marks[k] = (top > 0) === (k in inL) ? top : (k in inL ? 1 : -1) * (Math.abs(top) + 1);
+          // 都没有标记却不一样：是升级前改的，补一个最弱的标记，之后任何真实操作都能盖过它
+          else if (!(k in inL)) marks[k] = field === "records" ? -Math.max(1, inR[k]) : -1;
+          else if (!(k in inR) && (field !== "records" || inL[k] < bubeiMarksSince)) marks[k] = 1;
+          return;
+        }
+
+        if (field === "records") {
+          var recL = local.records[id];
+          var recR = remote.records[id];
+          var dead = Math.max(-a, -b, 0);
+          // 一条记录的“最后操作时间”：最近一次打卡，或（重置后又从备份导入的）导入时间
+          var effL = recL ? Math.max(inL[k], a) : 0;
+          var effR = recR ? Math.max(inR[k], b) : 0;
+          var alive = Math.max(effL, effR);
+          var droppedByOld = mode === "cloud" && !recR && !a && !b && inL[k] < bubeiMarksSince;
+          if ((!recL && !recR) || (dead > 0 && dead >= alive) || droppedByOld) {
+            delete out.records[id];
+            if (dead > 0) marks[k] = -dead;
+            return;
+          }
+          var pickL = !!recL && (!recR || (effL !== effR ? effL > effR : inL[k] > inR[k]));
+          if (mode === "cloud" || (recL && recR && effL !== effR && pickL !== inL[k] > inR[k])) out.records[id] = pickL ? recL : recR;
+          if (Math.max(a, b) > 0) marks[k] = Math.max(a, b);
+          else if (!recR && inL[k] < bubeiMarksSince) marks[k] = 1;
+          return;
+        }
+
+        var side = null; // null = 沿用并集结果
+        if (a || b) {
+          var localWins = Math.abs(a) !== Math.abs(b) ? Math.abs(a) > Math.abs(b) : (a > 0 && b < 0);
+          side = localWins ? local : remote;
+          marks[k] = localWins ? a : b;
+        } else if (mode === "cloud") {
+          side = remote;
+        } else if (field !== "set" && !(k in inR)) {
+          marks[k] = 1;
+        }
+        if (!side) return;
+        if (field === "set") out[id] = side[id];
+        else if (field === "wrongBook") wrongPick[id] = side;
+        else if (k in (side === local ? inL : inR)) out[field][id] = true;
+        else delete out[field][id];
+      });
+      if (mode !== "local") {
+        out.wrongBook = out.wrongBook.map(function (w) {
+          var id = String(w.id || w.stem);
+          if (!wrongPick[id]) return w;
+          return (wrongPick[id].wrongBook || []).filter(function (x) { return x && String(x.id || x.stem) === id; })[0] || null;
+        }).filter(Boolean);
+      }
+      out.marks = marks;
       return out;
     }
 
-    function openBubeiSyncJournal() {
-      if (!bubeiSyncJournal) bubeiSyncJournal = { upDigest: "", removed: {} };
-      bubeiSeenKeys = listBubeiStateKeys(state);
-      persistBubeiSyncJournal();
+    // 内容一样、但本机有云端还不知道的操作标记（例如加上又删掉）：也要传上去，别的设备才知道谁后操作
+    function hasUnsentMarks(marks, remoteNorm) {
+      return Object.keys(marks).some(function (k) { return Math.abs(marks[k]) > Math.abs(remoteNorm.marks[k] || 0); });
     }
 
-    function closeBubeiSyncJournal() {
-      bubeiSyncJournal = null;
-      bubeiSeenKeys = null;
-      persistBubeiSyncJournal();
+    function legacySettledMs(remotePayload) {
+      return remotePayload.state.marks === undefined ? Math.max(1, bubeiSyncJournal.settledAt) : 0;
     }
 
-    function noteBubeiLocalChange() {
-      bubeiLocalRev += 1;
-      if (!bubeiSyncJournal) return;
-      var now = listBubeiStateKeys(state);
-      var removed = bubeiSyncJournal.removed;
-      Object.keys(bubeiSeenKeys || {}).forEach(function (k) { if (!now[k]) removed[k] = Date.now(); });
-      Object.keys(removed).forEach(function (k) { if (now[k]) delete removed[k]; }); // 删了又加回来的，以现在为准
-      bubeiSeenKeys = now;
-      persistBubeiSyncJournal();
-    }
-
-    // 合并结果里去掉同步期间本机已经删掉的条目；背词记录若别的设备在删除之后又背过，则保留
-    function dropLocallyRemoved(merged) {
-      var removed = bubeiSyncJournal ? bubeiSyncJournal.removed : {};
-      var now = listBubeiStateKeys(state);
-      Object.keys(removed).forEach(function (k) {
-        if (now[k]) return;
-        var cut = k.indexOf("/");
-        var field = k.slice(0, cut);
-        var id = k.slice(cut + 1);
-        if (field === "acc") {
-          merged[id] = null;
-        } else if (field === "wrongBook") {
-          merged.wrongBook = merged.wrongBook.filter(function (w) { return String(w.id || w.stem) !== id; });
-        } else if (merged[field] && merged[field][id]) {
-          if (field === "records" && Number(merged.records[id].updatedAt || 0) > Number(removed[k])) return;
-          delete merged[field][id];
-        }
-      });
-      return merged;
+    // 内容已经和云端一致时，只把云端更新的标记补到本机
+    function adoptBubeiMarks(remoteNorm) {
+      var before = JSON.stringify(state.marks);
+      var next = mergeBubeiForSync(state, remoteNorm, "local", true, 0).marks;
+      if (JSON.stringify(next) === before) return;
+      state.marks = next;
+      saveState({ fromCloudSync: true });
     }
 
     function saveState(opts) {
       if (!opts || !opts.fromCloudSync) {
         state.localUpdatedAt = Date.now();
         noteBubeiLocalChange();
+      } else {
+        bubeiSeen = { entries: listBubeiEntries(state), marks: state.marks };
       }
       memoryStoreFallback = state;
       try {
@@ -14967,7 +15114,7 @@
       targetEntry.meaning = mn;
       targetEntry.usage = us || "个人刷题对比积累";
       targetEntry.src = "";
-      targetEntry.updatedAt = Date.now();
+      targetEntry.updatedAt = Math.max(Date.now(), Number(targetEntry.updatedAt || 0) + 1);
       delete state.dismissed[targetEntry.id];
 
       saveState();
@@ -15360,6 +15507,7 @@
       base.reviewBatchSize = (!isNaN(rb) && rb >= 1 && rb <= 500) ? rb : 20;
       base.enableDailyPopup = typeof p.enableDailyPopup === "boolean" ? p.enableDailyPopup : true;
       base.localUpdatedAt = Number(p.localUpdatedAt || 0);
+      base.marks = cleanBubeiMarks(p.marks, base);
       return base;
     }
 
@@ -15414,7 +15562,7 @@
       }
 
       // 上次上传还没落定：本机一定还有内容要同步；云端那份如果就是本机自己刚传的，不算「云端有更新」
-      if (bubeiSyncJournal && bubeiSyncJournal.upDigest) {
+      if (bubeiSyncJournal.upDigest) {
         localChanged = true;
         if (cfg.lastRemoteDigest === bubeiSyncJournal.upDigest) remoteHasNew = false;
       }
@@ -15674,6 +15822,9 @@
       if (st.enrolledDict !== undefined && !isPlainObj(st.enrolledDict)) {
         throw new Error("云端词书记录结构损坏，请稍后重试");
       }
+      if (st.marks !== undefined && !isPlainObj(st.marks)) {
+        throw new Error("云端操作标记结构损坏，请稍后重试");
+      }
       if (st.customWords !== undefined && !Array.isArray(st.customWords)) {
         throw new Error("云端自定义词条结构损坏，请稍后重试");
       }
@@ -15817,10 +15968,8 @@
     async function uploadBubeiSnapshot(token, gistId, targetState, digest) {
       var snapshot = JSON.parse(JSON.stringify(targetState));
       var snapshotRev = bubeiLocalRev;
-      if (bubeiSyncJournal) {
-        bubeiSyncJournal.upDigest = digest;
-        persistBubeiSyncJournal();
-      }
+      bubeiSyncJournal.upDigest = digest;
+      persistBubeiSyncJournal();
       var res = await writeStateToGist(token, gistId, snapshot, digest);
       res.snapshot = snapshot;
       res.stale = bubeiLocalRev !== snapshotRev;
@@ -15889,7 +16038,6 @@
 
       bubeiSyncInFlight = true;
       bubeiSyncSeq += 1;
-      openBubeiSyncJournal();
       bubeiLastSyncError = false;
       setAllSyncButtonsDisabled(true);
       var btnSmart = document.getElementById("btnGistSmartSync");
@@ -15936,8 +16084,18 @@
         var localEffMs = getEffectiveStateTimestamp(state, cfg.lastUpAt || 0);
         var nowMs = Date.now();
 
+        // 云端这份由没有操作标记的旧版本写入时，沿用原规则（见 mergeBubeiForSync）
+        var remoteIsLegacy = remotePayload.state.marks === undefined;
+        var settledMs = legacySettledMs(remotePayload);
+
         // 情形 2：本机与云端指纹完全一致 -> 无需重复上传/下载
         if (curDigest === remoteDigest) {
+          adoptBubeiMarks(remoteNorm);
+          if (!remoteIsLegacy && hasUnsentMarks(state.marks, remoteNorm)) {
+            var marksRes = await uploadBubeiSnapshot(token, gistId, state, curDigest);
+            if (marksRes.stale) { keepLocalAndResyncLater(token, curDigest, marksRes); return; }
+            remoteEffMs = marksRes.nowMs;
+          }
           closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
@@ -15964,8 +16122,10 @@
 
         // 情形 3：仅本机更新、云端未动 -> 直接将本机最新状态上传覆盖云端（忠实保留新增背词与取消收藏/恢复操作）
         if (hasBase && localChanged && !remoteChanged) {
-          var upOnlyRes = await uploadBubeiSnapshot(token, gistId, state, curDigest);
+          var upOnlyRes = await uploadBubeiSnapshot(token, gistId, mergeBubeiForSync(state, remoteNorm, "local", true, 0), curDigest);
           if (upOnlyRes.stale) { keepLocalAndResyncLater(token, curDigest, upOnlyRes); return; }
+          state = upOnlyRes.snapshot;
+          saveState({ fromCloudSync: true });
           closeBubeiSyncJournal();
           writeBubeiGistCfg({
             token: token,
@@ -15984,9 +16144,21 @@
           return;
         }
 
-        // 情形 4：本机未动、云端有新进度 -> 直接拉取云端最新进度覆盖本机，无需多余上传
-        if (hasBase && !localChanged && remoteChanged) {
-          state = remoteNorm;
+        // 情形 4：本机未动、云端有新进度 -> 拉取云端最新进度，无需多余上传。
+        // 若两台设备撞在一起上传、云端那份漏掉了本机刚传上去的内容，这里合并后会和云端不一致，转到情形 5 补传
+        var localIsNewerOverall = (localEffMs >= remoteEffMs);
+        var pullOnly = hasBase && !localChanged && remoteChanged;
+        var merged;
+        if (pullOnly && remoteIsLegacy) {
+          merged = remoteNorm;
+          merged.marks = cleanBubeiMarks(state.marks, remoteNorm);
+        } else {
+          merged = mergeBubeiForSync(state, remoteNorm, pullOnly ? "cloud" : "union", localIsNewerOverall, settledMs);
+        }
+        var mergedDigest = computeIdiomStateDigest(merged);
+        var sameAsRemote = mergedDigest === remoteDigest && (remoteIsLegacy || !hasUnsentMarks(merged.marks, remoteNorm));
+        if (pullOnly && sameAsRemote) {
+          state = merged;
           saveState({ fromCloudSync: true });
           closeBubeiSyncJournal();
           writeBubeiGistCfg({
@@ -16009,14 +16181,8 @@
           return;
         }
 
-        // 情形 5：双端各自都有新背词，或首次跨版本配对 -> 按时间戳确定主次并逐词无损合并
-        var localIsNewerOverall = (localEffMs >= remoteEffMs);
-        var merged = dropLocallyRemoved(localIsNewerOverall
-          ? mergeIdiomStates(remoteNorm, state)
-          : mergeIdiomStates(state, remoteNorm));
-        var mergedDigest = computeIdiomStateDigest(merged);
-
-        if (mergedDigest === remoteDigest) {
+        // 情形 5：双端各自都有新背词，或首次跨版本配对 -> 按每个条目最后一次操作逐条合并
+        if (sameAsRemote) {
           // 合并后与云端完全一致（说明本机完全是云端的旧子集）-> 仅拉取即可，免写接口
           state = merged;
           saveState({ fromCloudSync: true });
@@ -16107,7 +16273,6 @@
 
       bubeiSyncInFlight = true;
       bubeiSyncSeq += 1;
-      openBubeiSyncJournal();
       bubeiLastSyncError = false;
       setAllSyncButtonsDisabled(true);
       var origLabel = btnUp.textContent;
@@ -16120,7 +16285,8 @@
         var gistId = existing ? existing.id : "";
         if (existing) {
           var remotePayload = await readBubeiGistPayload(existing);
-          mergedState = dropLocallyRemoved(mergeIdiomStates(normalizeIncomingState(remotePayload.state), state));
+          mergedState = mergeBubeiForSync(state, normalizeIncomingState(remotePayload.state), "union", true,
+            legacySettledMs(remotePayload));
         }
         var finalDigest = computeIdiomStateDigest(mergedState);
         var wr = await uploadBubeiSnapshot(token, gistId, mergedState, finalDigest);
@@ -16175,7 +16341,6 @@
 
       bubeiSyncInFlight = true;
       bubeiSyncSeq += 1;
-      openBubeiSyncJournal();
       bubeiLastSyncError = false;
       setAllSyncButtonsDisabled(true);
       var origLabel = btnDown.textContent;
@@ -16194,11 +16359,11 @@
         var remoteNorm = normalizeIncomingState(remotePayload.state);
         var remoteDigest = computeIdiomStateDigest(remoteNorm);
         var remoteEffMs = extractRemoteUpdatedMs(existing, remotePayload);
-        state = dropLocallyRemoved(mergeIdiomStates(state, remoteNorm));
+        state = mergeBubeiForSync(state, remoteNorm, "union", false,
+          legacySettledMs(remotePayload));
         saveState({ fromCloudSync: true });
         var afterDigest = computeIdiomStateDigest(state);
         if (afterDigest === remoteDigest) closeBubeiSyncJournal();
-        else bubeiSeenKeys = listBubeiStateKeys(state);
         var now = Date.now();
         writeBubeiGistCfg({
           token: token,
@@ -16255,6 +16420,7 @@
         var curDigest = computeIdiomStateDigest(state);
 
         if (remoteDigest === curDigest) {
+          adoptBubeiMarks(remoteNorm);
           closeBubeiSyncJournal();
           writeBubeiGistCfg({
             gistId: existing.id,
@@ -16924,7 +17090,7 @@
     })();
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js?v=69", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=70", { updateViaCache: "none" }).then(function (reg) {
           try { reg.update(); } catch (e) {}
         }).catch(function () {});
       });
